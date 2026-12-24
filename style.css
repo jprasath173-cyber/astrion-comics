@@ -3,9 +3,9 @@
 :root {
   --bg: #090711;
   --panel: #151020;
-  --purple: #b47aff;
-  --white: #f8f5ff;
-  --muted: #c0b7d1;
+  --purple: #bd83ff;
+  --white: #ffffff;
+  --muted: #d0c5df;
 }
 
 * {
@@ -69,16 +69,18 @@ body {
 
 .hero-art {
   width: 100%;
-  height: clamp(230px, 62vw, 430px);
+  aspect-ratio: 941 / 345;
+  height: auto;
+  min-height: 0;
   position: relative;
   display: flex;
   justify-content: center;
   align-items: end;
   background-image:
-    linear-gradient(0deg, #090711 0%, transparent 45%),
-    url("astrion-hero.png?v=3");
-  background-size: cover;
-  background-position: center 38%;
+    linear-gradient(0deg, #090711cc 0%, transparent 45%),
+    url("astrion-hero.png?v=4");
+  background-size: 100% 100%;
+  background-position: center;
   background-repeat: no-repeat;
   border-bottom: 1px solid #a879ff88;
 }
@@ -86,21 +88,29 @@ body {
 .hero-title {
   text-align: center;
   width: 100%;
-  padding: 20px 10px;
-  background: linear-gradient(transparent, #090711dd);
+  padding: 9px 8px;
+  background: linear-gradient(transparent, #090711ee);
 }
 
 .hero-title h1 {
   font-family: Rajdhani, sans-serif;
-  font-size: clamp(42px, 12vw, 76px);
+  font-size: clamp(32px, 9vw, 65px);
+  line-height: 1;
+  font-weight: 700;
   letter-spacing: 5px;
-  text-shadow: 0 0 20px #a45cff;
+  color: white;
+  text-shadow:
+    0 0 8px #ffffff,
+    0 0 20px #a45cff,
+    0 0 35px #7c3aed;
 }
 
 .hero-title p {
-  font-size: 9px;
-  letter-spacing: 3px;
-  color: #e5d7ff;
+  font-size: clamp(7px, 2vw, 12px);
+  letter-spacing: 2px;
+  color: #ffffff;
+  font-weight: 700;
+  text-shadow: 0 2px 8px black;
 }
 
 .hero-content {
@@ -114,10 +124,12 @@ body {
   line-height: .98;
   margin: 14px 0;
   font-weight: 700;
+  color: white;
+  text-shadow: 0 3px 15px #000;
 }
 
 .hero-content p:not(.eyebrow) {
-  color: var(--muted);
+  color: #e0d7ed;
   line-height: 1.8;
   font-size: 14px;
 }
@@ -127,7 +139,7 @@ body {
   margin-top: 23px;
   padding: 15px 23px;
   color: #100819;
-  background: linear-gradient(110deg, #c18aff, #9552ed);
+  background: linear-gradient(110deg, #d0a4ff, #9552ed);
   text-decoration: none;
   font-weight: 700;
   font-size: 12px;
@@ -257,7 +269,6 @@ body {
   }
 
   .hero-art {
-    height: 380px;
     border: 1px solid #a879ff88;
   }
 
