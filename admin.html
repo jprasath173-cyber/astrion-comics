@@ -11,7 +11,9 @@
   <script src="config.js"></script>
 
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -100,6 +102,7 @@
 
     button:disabled {
       opacity: .5;
+      cursor: not-allowed;
     }
 
     .secondary {
@@ -121,18 +124,126 @@
       font-size: 14px;
     }
 
-    .episode {
-      padding: 14px 0;
-      border-bottom: 1px solid #38284f;
-    }
-
     .muted {
       color: #9b8baa;
       font-size: 12px;
     }
 
+    /* COLLAPSIBLE EPISODE LIBRARY */
+
+    .episode-library {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .library-header {
+      padding: 20px;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      user-select: none;
+    }
+
+    .library-header::-webkit-details-marker {
+      display: none;
+    }
+
+    .library-heading {
+      margin: 0;
+      font-size: 19px;
+    }
+
+    .library-subtitle {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: #9b8baa;
+    }
+
+    .library-icon {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: #30243e;
+      color: #d3b4ff;
+      font-size: 23px;
+      transition: transform .2s ease;
+    }
+
+    .episode-library[open] .library-icon {
+      transform: rotate(45deg);
+    }
+
+    .library-content {
+      padding: 0 20px 20px;
+      border-top: 1px solid #38284f;
+    }
+
+    .library-search {
+      margin-top: 16px;
+      margin-bottom: 12px;
+    }
+
+    .episode-scroll {
+      max-height: 360px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-right: 5px;
+      border-radius: 8px;
+    }
+
+    .episode-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .episode-scroll::-webkit-scrollbar-thumb {
+      background: #65438c;
+      border-radius: 10px;
+    }
+
+    .episode {
+      padding: 13px 5px;
+      border-bottom: 1px solid #38284f;
+      overflow-wrap: anywhere;
+    }
+
+    .episode:last-child {
+      border-bottom: 0;
+    }
+
+    .episode-library button {
+      margin-top: 12px;
+    }
+
     [hidden] {
       display: none !important;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 13px;
+      }
+
+      .card {
+        padding: 16px;
+      }
+
+      .library-header {
+        padding: 17px;
+      }
+
+      .library-content {
+        padding: 0 15px 15px;
+      }
+
+      .episode-scroll {
+        max-height: 320px;
+      }
     }
   </style>
 </head>
@@ -150,10 +261,18 @@
       <h2>Admin Login</h2>
 
       <label for="email">Email</label>
-      <input id="email" type="email" placeholder="Admin email">
+      <input
+        id="email"
+        type="email"
+        placeholder="Admin email"
+      >
 
       <label for="password">Password</label>
-      <input id="password" type="password" placeholder="Password">
+      <input
+        id="password"
+        type="password"
+        placeholder="Password"
+      >
 
       <button id="loginButton">LOGIN</button>
     </section>
@@ -161,48 +280,114 @@
     <!-- ADMIN DASHBOARD -->
     <section id="dashboard" hidden>
 
+      <!-- DASHBOARD HEADER -->
       <div class="card">
         <h2>Welcome, Admin</h2>
         <p>Manage your ASTRION comic episodes.</p>
-        <button id="logoutButton" class="secondary">LOG OUT</button>
+        <button id="logoutButton" class="secondary">
+          LOG OUT
+        </button>
       </div>
 
       <!-- UPLOAD -->
       <div class="card">
         <h2>Upload New Episode</h2>
-        <p>Select your comic PDF. Its first page will become the episode cover when preview extraction works.</p>
+
+        <p>
+          Select your comic PDF. Its first page will become
+          the episode cover when preview extraction works.
+        </p>
 
         <label for="pdfFile">Episode PDF</label>
-        <input id="pdfFile" type="file" accept="application/pdf,.pdf">
+        <input
+          id="pdfFile"
+          type="file"
+          accept="application/pdf,.pdf"
+        >
 
         <label for="episodeNumber">Episode Number</label>
-        <input id="episodeNumber" type="number" min="1" placeholder="Example: 1">
+        <input
+          id="episodeNumber"
+          type="number"
+          min="1"
+          placeholder="Example: 1"
+        >
 
         <label for="episodeTitle">Episode Title</label>
-        <input id="episodeTitle" type="text" placeholder="Enter episode title">
+        <input
+          id="episodeTitle"
+          type="text"
+          placeholder="Enter episode title"
+        >
 
         <label for="sagaNumber">Saga Number</label>
-        <input id="sagaNumber" type="number" min="1" placeholder="Example: 1">
+        <input
+          id="sagaNumber"
+          type="number"
+          min="1"
+          placeholder="Example: 1"
+        >
 
         <label for="arcNumber">Arc Number</label>
-        <input id="arcNumber" type="number" min="1" placeholder="Example: 1">
+        <input
+          id="arcNumber"
+          type="number"
+          min="1"
+          placeholder="Example: 1"
+        >
 
         <label>Cover Preview</label>
-        <img id="coverPreview" alt="Episode cover preview">
+        <img
+          id="coverPreview"
+          alt="Episode cover preview"
+        >
 
-        <button id="publishButton">PUBLISH EPISODE</button>
+        <button id="publishButton">
+          PUBLISH EPISODE
+        </button>
 
         <p id="message">Choose a PDF to begin.</p>
       </div>
 
-      <!-- EPISODE LIBRARY -->
-      <div class="card">
-        <h2>Episode Library</h2>
-        <div id="episodeList">Loading episodes...</div>
-        <button class="secondary" id="refreshButton">
-          REFRESH LIBRARY
-        </button>
-      </div>
+      <!-- COLLAPSIBLE EPISODE LIBRARY -->
+      <details class="card episode-library">
+
+        <summary class="library-header">
+          <div>
+            <h2 class="library-heading">Episode Library</h2>
+            <p class="library-subtitle">
+              Open to manage your episodes
+            </p>
+          </div>
+
+          <div class="library-icon">+</div>
+        </summary>
+
+        <div class="library-content">
+
+          <input
+            id="episodeSearch"
+            class="library-search"
+            type="search"
+            placeholder="Search episode number or title..."
+            aria-label="Search episodes"
+          >
+
+          <div class="episode-scroll">
+            <div id="episodeList">
+              Loading episodes...
+            </div>
+          </div>
+
+          <button
+            class="secondary"
+            id="refreshButton"
+          >
+            REFRESH LIBRARY
+          </button>
+
+        </div>
+      </details>
 
     </section>
 
@@ -210,6 +395,47 @@
 
   </main>
 
-    <script src="admin.js?v=11"></script>
+  <script src="admin.js?v=11"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const search = document.getElementById("episodeSearch");
+      const list = document.getElementById("episodeList");
+
+      if (!search || !list) return;
+
+      search.addEventListener("input", function () {
+        const query = search.value.trim().toLowerCase();
+
+        const episodes = list.querySelectorAll(".episode");
+
+        episodes.forEach(function (episode) {
+          const matches = episode.textContent
+            .toLowerCase()
+            .includes(query);
+
+          episode.hidden = !matches;
+        });
+      });
+
+      const observer = new MutationObserver(function () {
+        const query = search.value.trim().toLowerCase();
+
+        if (!query) return;
+
+        list.querySelectorAll(".episode").forEach(function (episode) {
+          episode.hidden = !episode.textContent
+            .toLowerCase()
+            .includes(query);
+        });
+      });
+
+      observer.observe(list, {
+        childList: true,
+        subtree: true
+      });
+    });
+  </script>
+
 </body>
 </html>
