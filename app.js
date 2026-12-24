@@ -1118,14 +1118,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     renderSagas();
-
   } catch (error) {
-    console.error(
-      "ASTRION episode loading error:",
-      error
-    );
+    console.error("ASTRION episode loading error:", error);
 
     library.textContent =
-      "Unable to load episodes. Please refresh the page.";
+      "EPISODE ERROR: " + (error.message || String(error));
   }
 });
