@@ -4,7 +4,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   const episodeList = document.getElementById("episode-list");
   if (!episodeList) return;
 
-  // SUPABASE CONNECTION
   const config = window.ASTRION_CONFIG;
 
   if (!config || !window.supabase) {
@@ -17,24 +16,122 @@ document.addEventListener("DOMContentLoaded", async () => {
     config.SUPABASE_KEY
   );
 
-  episodeList.textContent = "Loading ASTRION episodes...";
+  episodeList.textContent = "Loading ASTRION library...";
 
-  // READER STYLES
+  // LIBRARY AND READER DESIGN
   const styles = document.createElement("style");
 
   styles.textContent = `
-    .episode-card {
+    .astrion-library {
+      color: white;
+      width: 100%;
+    }
+
+    .astrion-library button {
+      font-family: inherit;
+    }
+
+    .library-heading {
+      font-size: 23px;
+      font-weight: 800;
+      margin: 12px 0 6px;
+      color: #d7baff;
+    }
+
+    .library-subtitle {
+      color: #a99bbd;
+      font-size: 13px;
+      margin-bottom: 22px;
+    }
+
+    .library-back {
+      background: #211735;
+      color: #d8c4ff;
+      border: 1px solid #63458c;
+      border-radius: 9px;
+      padding: 10px 16px;
+      margin-bottom: 18px;
       cursor: pointer;
     }
 
-    .episode-cover {
+    .library-folder {
+      background: linear-gradient(145deg, #211735, #120e20);
+      border: 1px solid #49345f;
+      border-radius: 15px;
+      padding: 18px;
+      margin-bottom: 14px;
+      cursor: pointer;
+      color: white;
       width: 100%;
+      text-align: left;
+    }
+
+    .library-folder:active,
+    .episode-number-box:active {
+      transform: scale(.97);
+    }
+
+    .library-folder h3 {
+      margin: 0 0 7px;
+      font-size: 17px;
+      color: #e0ccff;
+    }
+
+    .library-folder p {
+      margin: 0;
+      color: #aa9bbd;
+      font-size: 12px;
+    }
+
+    .library-folder .folder-icon {
+      font-size: 25px;
+      margin-bottom: 10px;
       display: block;
-      aspect-ratio: 3 / 4;
-      object-fit: cover;
+    }
+
+    .episode-number-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .episode-number-box {
+      min-width: 0;
+      min-height: 75px;
+      background: linear-gradient(145deg, #281b40, #130e20);
+      border: 1px solid #604181;
       border-radius: 12px;
-      margin-bottom: 12px;
-      background: #171225;
+      color: white;
+      cursor: pointer;
+      padding: 9px 3px;
+      text-align: center;
+    }
+
+    .episode-number-box strong {
+      display: block;
+      color: #d7baff;
+      font-size: 20px;
+    }
+
+    .episode-number-box span {
+      display: block;
+      color: #a99bbd;
+      font-size: 9px;
+      margin-top: 5px;
+      overflow-wrap: anywhere;
+    }
+
+    .library-empty {
+      color: #b9a9ca;
+      text-align: center;
+      padding: 25px 10px;
+    }
+
+    @media (max-width: 380px) {
+      .episode-number-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
     }
 
     .astrion-reader {
@@ -52,6 +149,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       padding: 10px 16px;
       background: #171225;
       border-bottom: 1px solid #49385e;
@@ -59,7 +157,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     .astrion-reader-title {
       font-weight: bold;
-      font-size: 14px;
+      font-size: 13px;
     }
 
     .astrion-reader-close {
@@ -69,6 +167,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       border-radius: 8px;
       padding: 10px 16px;
       font-weight: bold;
+      cursor: pointer;
     }
 
     .astrion-reader-pages {
@@ -111,15 +210,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
 
       script.onload = resolve;
-      script.onerror = () => reject(
-        new Error("PDF reader library could not load.")
-      );
+      script.onerror = () =>
+        reject(new Error("PDF reader library could not load."));
 
       document.head.appendChild(script);
     });
   }
 
-  // OPEN VERTICAL PDF READER
+  // OPEN COMIC READER
   async function openReader(episode, pdfUrl) {
     const reader = document.createElement("div");
     reader.className = "astrion-reader";
@@ -160,10 +258,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     try {
       await loadPDFLibrary();
 
-      pdfjsLib.GlobalWorkerOptions.workerSrc =
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
-      const pdf = await pdfjsLib.getDocument(pdfUrl).promise;
+      const pdf = await window.pdfjsLib.getDocument(pdfUrl).promise;
 
       pages.innerHTML = "";
 
@@ -171,7 +269,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (!reader.isConnected) return;
 
         const page = await pdf.getPage(pageNumber);
-
         const baseViewport = page.getViewport({ scale: 1 });
 
         const scale = Math.min(
@@ -180,7 +277,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         );
 
         const viewport = page.getViewport({ scale });
-
         const canvas = document.createElement("canvas");
         const context = canvas.getContext("2d");
 
@@ -203,11 +299,255 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     } catch (error) {
       console.error("ASTRION reader error:", error);
+      pages.innerHTML = "";
 
       status.textContent =
         "Could not open this comic. Please check your internet connection.";
 
       pages.appendChild(status);
+    }
+  }
+
+  // CREATE LIBRARY INTERFACE
+  const library = document.createElement("div");
+  library.className = "astrion-library";
+  episodeList.innerHTML = "";
+  episodeList.appendChild(library);
+
+  let episodes = [];
+  let currentView = "sagas";
+  let selectedSaga = null;
+  let selectedSeason = null;
+  let selectedArc = null;
+
+  function createFolder(icon, title, subtitle, onClick) {
+    const button = document.createElement("button");
+    button.className = "library-folder";
+
+    const iconElement = document.createElement("span");
+    iconElement.className = "folder-icon";
+    iconElement.textContent = icon;
+
+    const heading = document.createElement("h3");
+    heading.textContent = title;
+
+    const description = document.createElement("p");
+    description.textContent = subtitle;
+
+    button.append(iconElement, heading, description);
+    button.addEventListener("click", onClick);
+
+    return button;
+  }
+
+  function createHeading(title, subtitle) {
+    const heading = document.createElement("h2");
+    heading.className = "library-heading";
+    heading.textContent = title;
+
+    const description = document.createElement("p");
+    description.className = "library-subtitle";
+    description.textContent = subtitle;
+
+    library.append(heading, description);
+  }
+
+  function getSeasons(saga) {
+    return [...new Set(
+      episodes
+        .filter(ep => Number(ep.saga_number) === saga)
+        .map(ep => Number(ep.season_number) || 1)
+    )].sort((a, b) => a - b);
+  }
+
+  function getArcs(saga, season) {
+    return [...new Set(
+      episodes
+        .filter(ep =>
+          Number(ep.saga_number) === saga &&
+          (Number(ep.season_number) || 1) === season
+        )
+        .map(ep => Number(ep.arc_number))
+    )].sort((a, b) => a - b);
+  }
+
+  function showBackButton() {
+    const back = document.createElement("button");
+    back.className = "library-back";
+    back.textContent = "← BACK";
+
+    back.addEventListener("click", () => {
+      if (currentView === "seasons") {
+        renderSagas();
+      } else if (currentView === "arcs") {
+        renderSeasons(selectedSaga);
+      } else if (currentView === "episodes") {
+        renderArcs(selectedSaga, selectedSeason);
+      }
+    });
+
+    library.appendChild(back);
+  }
+
+  // STEP 1: SHOW SAGAS
+  function renderSagas() {
+    currentView = "sagas";
+    library.innerHTML = "";
+
+    createHeading(
+      "ASTRION COMIC LIBRARY",
+      "Choose a saga to explore the universe."
+    );
+
+    const sagas = [...new Set(
+      episodes.map(ep => Number(ep.saga_number) || 1)
+    )].sort((a, b) => a - b);
+
+    sagas.forEach(saga => {
+      const count = episodes.filter(
+        ep => (Number(ep.saga_number) || 1) === saga
+      ).length;
+
+      library.appendChild(
+        createFolder(
+          "✦",
+          `SAGA ${String(saga).padStart(2, "0")}`,
+          `${count} published episodes`,
+          () => {
+            selectedSaga = saga;
+            renderSeasons(saga);
+          }
+        )
+      );
+    });
+  }
+
+  // STEP 2: SHOW SEASONS
+  function renderSeasons(saga) {
+    currentView = "seasons";
+    library.innerHTML = "";
+
+    showBackButton();
+
+    createHeading(
+      `SAGA ${String(saga).padStart(2, "0")}`,
+      "Choose a season."
+    );
+
+    getSeasons(saga).forEach(season => {
+      const count = episodes.filter(ep =>
+        (Number(ep.saga_number) || 1) === saga &&
+        (Number(ep.season_number) || 1) === season
+      ).length;
+
+      library.appendChild(
+        createFolder(
+          "📁",
+          `SEASON ${String(season).padStart(2, "0")}`,
+          `${count} published episodes`,
+          () => {
+            selectedSeason = season;
+            renderArcs(saga, season);
+          }
+        )
+      );
+    });
+  }
+
+  // STEP 3: SHOW ARCS
+  function renderArcs(saga, season) {
+    currentView = "arcs";
+    library.innerHTML = "";
+
+    showBackButton();
+
+    createHeading(
+      `SEASON ${String(season).padStart(2, "0")}`,
+      "Choose an arc."
+    );
+
+    getArcs(saga, season).forEach(arc => {
+      const count = episodes.filter(ep =>
+        (Number(ep.saga_number) || 1) === saga &&
+        (Number(ep.season_number) || 1) === season &&
+        Number(ep.arc_number) === arc
+      ).length;
+
+      library.appendChild(
+        createFolder(
+          "📂",
+          `ARC ${String(arc).padStart(2, "0")}`,
+          `${count} published episodes`,
+          () => {
+            selectedArc = arc;
+            renderEpisodes(saga, season, arc);
+          }
+        )
+      );
+    });
+  }
+
+  // STEP 4: SHOW EPISODE NUMBER BOXES
+  function renderEpisodes(saga, season, arc) {
+    currentView = "episodes";
+    library.innerHTML = "";
+
+    showBackButton();
+
+    createHeading(
+      `ARC ${String(arc).padStart(2, "0")}`,
+      "Select an episode to open the comic."
+    );
+
+    const grid = document.createElement("div");
+    grid.className = "episode-number-grid";
+
+    const arcEpisodes = episodes
+      .filter(ep =>
+        (Number(ep.saga_number) || 1) === saga &&
+        (Number(ep.season_number) || 1) === season &&
+        Number(ep.arc_number) === arc
+      )
+      .sort((a, b) =>
+        Number(a.episode_number) - Number(b.episode_number)
+      );
+
+    arcEpisodes.forEach(episode => {
+      const button = document.createElement("button");
+      button.className = "episode-number-box";
+
+      const number = document.createElement("strong");
+      number.textContent =
+        String(episode.episode_number).padStart(3, "0");
+
+      const label = document.createElement("span");
+      label.textContent = "EPISODE";
+
+      button.append(number, label);
+
+      button.addEventListener("click", () => {
+        if (!episode.pdf_path) {
+          alert("Comic PDF is not available yet.");
+          return;
+        }
+
+        const { data } = db.storage
+          .from("astrion-episodes")
+          .getPublicUrl(episode.pdf_path);
+
+        openReader(episode, data.publicUrl);
+      });
+
+      grid.appendChild(button);
+    });
+
+    if (arcEpisodes.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "library-empty";
+      empty.textContent = "No published episodes in this arc yet.";
+      library.appendChild(empty);
+    } else {
+      library.appendChild(grid);
     }
   }
 
@@ -221,65 +561,24 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (error) throw error;
 
-    if (!data || data.length === 0) {
-      episodeList.innerHTML = `
-        <div class="empty-state">
-          <span>✦</span>
+    episodes = data || [];
+
+    if (episodes.length === 0) {
+      library.innerHTML = `
+        <div class="library-empty">
           <h3>Something legendary is coming.</h3>
-          <p>Our first ASTRION comic episodes are being prepared.</p>
+          <p>ASTRION episodes are being prepared.</p>
         </div>
       `;
       return;
     }
 
-    episodeList.innerHTML = "";
-
-    data.forEach(episode => {
-      const card = document.createElement("article");
-      card.className = "episode-card";
-
-      const title = document.createElement("h3");
-      title.textContent =
-        `EP ${String(episode.episode_number).padStart(3, "0")} — ${episode.title}`;
-
-      const description = document.createElement("p");
-      description.textContent =
-        `Saga ${episode.saga_number} • Arc ${episode.arc_number}`;
-
-      if (episode.cover_path) {
-        const { data: coverData } = db.storage
-          .from("astrion-episodes")
-          .getPublicUrl(episode.cover_path);
-
-        const cover = document.createElement("img");
-        cover.className = "episode-cover";
-        cover.src = coverData.publicUrl;
-        cover.alt = episode.title;
-        cover.loading = "lazy";
-
-        card.appendChild(cover);
-      }
-
-      const readLabel = document.createElement("p");
-      readLabel.textContent = "READ COMIC →";
-
-      card.append(title, description, readLabel);
-
-      card.addEventListener("click", () => {
-        const { data: pdfData } = db.storage
-          .from("astrion-episodes")
-          .getPublicUrl(episode.pdf_path);
-
-        openReader(episode, pdfData.publicUrl);
-      });
-
-      episodeList.appendChild(card);
-    });
+    renderSagas();
 
   } catch (error) {
     console.error("ASTRION episode loading error:", error);
 
-    episodeList.textContent =
+    library.textContent =
       "Unable to load episodes. Please refresh the page.";
   }
 });
