@@ -16,10 +16,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     config.SUPABASE_KEY
   );
 
+  const HISTORY_KEY = "astrion_recently_read";
+  const MAX_RECENT = 5;
+
   episodeList.textContent = "Loading ASTRION library...";
 
   // =====================================
-  // ASTRION LIBRARY AND READER STYLES
+  // STYLES
   // =====================================
 
   const styles = document.createElement("style");
@@ -136,10 +139,52 @@ document.addEventListener("DOMContentLoaded", async () => {
       padding: 25px 10px;
     }
 
-    @media(max-width:380px) {
-      .episode-number-grid {
-        grid-template-columns: repeat(3,minmax(0,1fr));
-      }
+    .recent-section {
+      margin: 22px 0 28px;
+    }
+
+    .recent-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 15px;
+      margin-bottom: 10px;
+      text-align: left;
+      color: white;
+      background: rgba(20,13,36,.65);
+      border: 1px solid #70528f;
+      border-radius: 13px;
+      cursor: pointer;
+    }
+
+    .recent-number {
+      min-width: 55px;
+      height: 55px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: #281b40;
+      color: #d7baff;
+      font-weight: 800;
+      font-size: 17px;
+    }
+
+    .recent-details {
+      min-width: 0;
+    }
+
+    .recent-details strong {
+      display: block;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .recent-details span {
+      display: block;
+      color: #b9a9ca;
+      font-size: 11px;
+      margin-top: 5px;
     }
 
     .astrion-reader {
@@ -211,12 +256,104 @@ document.addEventListener("DOMContentLoaded", async () => {
       padding: 20px;
       color: #c9a5ff;
     }
+
+    .reader-navigation {
+      max-width: 850px;
+      margin: 25px auto 15px;
+      padding: 20px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-top: 1px solid #49385e;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .reader-navigation button {
+      flex: 1;
+      min-width: 0;
+      padding: 14px 8px;
+      border: 1px solid #8054ae;
+      border-radius: 10px;
+      background: #211735;
+      color: white;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .reader-navigation button:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+    }
+
+    .reader-navigation-label {
+      color: #c9a5ff;
+      font-size: 10px;
+      max-width: 90px;
+      overflow-wrap: anywhere;
+    }
+
+    @media(max-width:380px) {
+      .episode-number-grid {
+        grid-template-columns: repeat(3,minmax(0,1fr));
+      }
+
+      .reader-navigation button {
+        font-size: 10px;
+      }
+    }
   `;
 
   document.head.appendChild(styles);
 
   // =====================================
-  // IMAGE LOADING OPTIMIZATION
+  // RECENTLY READ STORAGE
+  // =====================================
+
+  function getHistory() {
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem(HISTORY_KEY) || "[]"
+      );
+
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveHistory(episode) {
+    const key = String(
+      episode.id ?? episode.episode_number
+    );
+
+    let history = getHistory();
+
+    history = history.filter(
+      item => String(item.key) !== key
+    );
+
+    history.unshift({
+      key,
+      episode_number: Number(episode.episode_number)
+    });
+
+    history = history.slice(0, MAX_RECENT);
+
+    try {
+      localStorage.setItem(
+        HISTORY_KEY,
+        JSON.stringify(history)
+      );
+    } catch (error) {
+      console.warn("Could not save reading history:", error);
+    }
+  }
+
+  // =====================================
+  // IMAGE OPTIMIZATION
   // =====================================
 
   function optimizeImages(root = document) {
@@ -283,8 +420,14 @@ document.addEventListener("DOMContentLoaded", async () => {
       );
 
       if (existing) {
-        existing.addEventListener("load", resolve, { once: true });
-        existing.addEventListener("error", reject, { once: true });
+        existing.addEventListener("load", resolve, {
+          once: true
+        });
+
+        existing.addEventListener("error", reject, {
+          once: true
+        });
+
         return;
       }
 
@@ -303,10 +446,78 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   // =====================================
+  // LIBRARY VARIABLES
+  // =====================================
+
+  const library = document.createElement("div");
+  library.className = "astrion-library";
+
+  episodeList.innerHTML = "";
+  episodeList.appendChild(library);
+
+  let episodes = [];
+  let currentView = "sagas";
+  let selectedSaga = null;
+  let selectedSeason = null;
+
+  // Always navigate using actual published episodes.
+  function getOrderedEpisodes() {
+    return [...episodes].sort((a, b) =>
+      Number(a.episode_number) -
+      Number(b.episode_number)
+    );
+  }
+
+  function getEpisodeIndex(episode) {
+    return getOrderedEpisodes().findIndex(ep =>
+      String(ep.id ?? ep.episode_number) ===
+      String(episode.id ?? episode.episode_number)
+    );
+  }
+
+  // =====================================
+  // OPEN EPISODE
+  // =====================================
+
+  function openEpisode(episode) {
+    if (!episode || !episode.pdf_path) {
+      alert("Comic PDF is not available yet.");
+      return;
+    }
+
+    const { data, error } = db.storage
+      .from("astrion-episodes")
+      .getPublicUrl(episode.pdf_path);
+
+    if (error || !data || !data.publicUrl) {
+      alert("Could not find this comic PDF.");
+      return;
+    }
+
+    saveHistory(episode);
+
+    openReader(episode, data.publicUrl);
+  }
+
+  // =====================================
   // COMIC READER
   // =====================================
 
   async function openReader(episode, pdfUrl) {
+    const orderedEpisodes = getOrderedEpisodes();
+    const episodeIndex = getEpisodeIndex(episode);
+
+    const previousEpisode =
+      episodeIndex > 0
+        ? orderedEpisodes[episodeIndex - 1]
+        : null;
+
+    const nextEpisode =
+      episodeIndex >= 0 &&
+      episodeIndex < orderedEpisodes.length - 1
+        ? orderedEpisodes[episodeIndex + 1]
+        : null;
+
     const reader = document.createElement("div");
     reader.className = "astrion-reader";
 
@@ -347,6 +558,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       reader.remove();
       document.body.style.overflow = "";
+
+      if (currentView === "sagas") {
+        renderSagas();
+      }
     }
 
     close.addEventListener("click", closeReader);
@@ -359,7 +574,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       window.pdfjsLib.GlobalWorkerOptions.workerSrc =
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
-      const pdf = await window.pdfjsLib.getDocument(pdfUrl).promise;
+      const pdf = await window.pdfjsLib
+        .getDocument(pdfUrl).promise;
 
       if (closed) return;
 
@@ -367,7 +583,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       const placeholders = [];
 
-      for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+      for (
+        let pageNumber = 1;
+        pageNumber <= pdf.numPages;
+        pageNumber++
+      ) {
         const placeholder = document.createElement("div");
 
         placeholder.className = "astrion-page-placeholder";
@@ -377,14 +597,22 @@ document.addEventListener("DOMContentLoaded", async () => {
         placeholders.push(placeholder);
       }
 
+      // =====================================
+      // RENDER PDF PAGES
+      // =====================================
+
       async function renderPage(placeholder) {
         if (closed || !placeholder.isConnected) return;
+
         if (placeholder.dataset.loading === "true") return;
 
         placeholder.dataset.loading = "true";
 
         try {
-          const pageNumber = Number(placeholder.dataset.page);
+          const pageNumber = Number(
+            placeholder.dataset.page
+          );
+
           const page = await pdf.getPage(pageNumber);
 
           if (closed || !placeholder.isConnected) {
@@ -392,7 +620,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             return;
           }
 
-          const baseViewport = page.getViewport({ scale: 1 });
+          const baseViewport = page.getViewport({
+            scale: 1
+          });
 
           const availableWidth = Math.max(
             250,
@@ -414,8 +644,13 @@ document.addEventListener("DOMContentLoaded", async () => {
           const canvas = document.createElement("canvas");
           const context = canvas.getContext("2d");
 
-          canvas.width = Math.floor(viewport.width * pixelRatio);
-          canvas.height = Math.floor(viewport.height * pixelRatio);
+          canvas.width = Math.floor(
+            viewport.width * pixelRatio
+          );
+
+          canvas.height = Math.floor(
+            viewport.height * pixelRatio
+          );
 
           canvas.style.width = "100%";
           canvas.style.height = "auto";
@@ -424,7 +659,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             canvasContext: context,
             viewport,
             transform: [
-              pixelRatio, 0, 0, pixelRatio, 0, 0
+              pixelRatio, 0, 0,
+              pixelRatio, 0, 0
             ]
           }).promise;
 
@@ -442,7 +678,9 @@ document.addEventListener("DOMContentLoaded", async () => {
           console.error("ASTRION page error:", error);
 
           if (!closed && placeholder.isConnected) {
-            placeholder.textContent = "Unable to load this page.";
+            placeholder.textContent =
+              "Unable to load this page.";
+
             placeholder.style.color = "#c9a5ff";
             placeholder.style.padding = "20px";
             placeholder.style.aspectRatio = "auto";
@@ -450,7 +688,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
       }
 
-      // Render first page immediately.
+      // First page loads immediately.
       if (placeholders.length > 0) {
         await renderPage(placeholders[0]);
       }
@@ -459,13 +697,59 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       status.remove();
 
-      // Render nearby pages as the reader scrolls.
+      // =====================================
+      // PREVIOUS / NEXT NAVIGATION
+      // =====================================
+
+      const navigation = document.createElement("div");
+      navigation.className = "reader-navigation";
+
+      const previousButton = document.createElement("button");
+      previousButton.textContent = "← PREVIOUS";
+      previousButton.disabled = !previousEpisode;
+
+      const navigationLabel = document.createElement("div");
+      navigationLabel.className = "reader-navigation-label";
+      navigationLabel.textContent =
+        `EP ${episode.episode_number}`;
+
+      const nextButton = document.createElement("button");
+      nextButton.textContent = "NEXT →";
+      nextButton.disabled = !nextEpisode;
+
+      previousButton.addEventListener("click", () => {
+        if (!previousEpisode) return;
+
+        closeReader();
+        openEpisode(previousEpisode);
+      });
+
+      nextButton.addEventListener("click", () => {
+        if (!nextEpisode) return;
+
+        closeReader();
+        openEpisode(nextEpisode);
+      });
+
+      navigation.append(
+        previousButton,
+        navigationLabel,
+        nextButton
+      );
+
+      pages.appendChild(navigation);
+
+      // =====================================
+      // PROGRESSIVE PAGE LOADING
+      // =====================================
+
       if ("IntersectionObserver" in window) {
         observer = new IntersectionObserver(entries => {
           entries.forEach(entry => {
             if (!entry.isIntersecting) return;
 
             const placeholder = entry.target;
+
             observer.unobserve(placeholder);
 
             renderQueue = renderQueue.then(() =>
@@ -485,6 +769,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       } else {
         for (const placeholder of placeholders.slice(1)) {
           if (closed) break;
+
           await renderPage(placeholder);
         }
       }
@@ -506,19 +791,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   // =====================================
-  // CREATE LIBRARY
+  // LIBRARY HELPERS
   // =====================================
-
-  const library = document.createElement("div");
-  library.className = "astrion-library";
-
-  episodeList.innerHTML = "";
-  episodeList.appendChild(library);
-
-  let episodes = [];
-  let currentView = "sagas";
-  let selectedSaga = null;
-  let selectedSeason = null;
 
   function createFolder(icon, title, subtitle, onClick) {
     const button = document.createElement("button");
@@ -557,7 +831,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       episodes
         .filter(ep => Number(ep.saga_number) === saga)
         .map(ep => Number(ep.season_number) || 1)
-    )].sort((a,b) => a-b);
+    )].sort((a, b) => a - b);
   }
 
   function getArcs(saga, season) {
@@ -568,7 +842,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           (Number(ep.season_number) || 1) === season
         )
         .map(ep => Number(ep.arc_number))
-    )].sort((a,b) => a-b);
+    )].sort((a, b) => a - b);
   }
 
   function showBackButton() {
@@ -590,6 +864,68 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   // =====================================
+  // RECENTLY READ SECTION
+  // =====================================
+
+  function renderRecentlyRead() {
+    const history = getHistory();
+
+    const recentEpisodes = history
+      .map(item => episodes.find(ep =>
+        String(ep.id ?? ep.episode_number) ===
+        String(item.key)
+      ))
+      .filter(ep => ep && ep.pdf_path)
+      .slice(0, MAX_RECENT);
+
+    if (recentEpisodes.length === 0) return;
+
+    const section = document.createElement("section");
+    section.className = "recent-section";
+
+    const heading = document.createElement("h2");
+    heading.className = "library-heading";
+    heading.textContent = "CONTINUE READING";
+
+    const subtitle = document.createElement("p");
+    subtitle.className = "library-subtitle";
+    subtitle.textContent = "Pick up where you left off.";
+
+    section.append(heading, subtitle);
+
+    recentEpisodes.forEach(episode => {
+      const button = document.createElement("button");
+      button.className = "recent-card";
+
+      const number = document.createElement("div");
+      number.className = "recent-number";
+      number.textContent =
+        String(episode.episode_number).padStart(3, "0");
+
+      const details = document.createElement("div");
+      details.className = "recent-details";
+
+      const title = document.createElement("strong");
+      title.textContent = episode.title || "Untitled episode";
+
+      const label = document.createElement("span");
+      label.textContent =
+        `EPISODE ${episode.episode_number} · CONTINUE READING`;
+
+      details.append(title, label);
+      button.append(number, details);
+
+      button.addEventListener("click", () => {
+        openEpisode(episode);
+      });
+
+      section.appendChild(button);
+    });
+
+    library.appendChild(section);
+  }
+
+  // =====================================
   // SHOW SAGAS
   // =====================================
 
@@ -602,9 +938,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       "Choose a saga to explore the universe."
     );
 
+    renderRecentlyRead();
+
     const sagas = [...new Set(
       episodes.map(ep => Number(ep.saga_number) || 1)
-    )].sort((a,b) => a-b);
+    )].sort((a, b) => a - b);
 
     sagas.forEach(saga => {
       const count = episodes.filter(
@@ -614,7 +952,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       library.appendChild(
         createFolder(
           "✦",
-          `SAGA ${String(saga).padStart(2,"0")}`,
+          `SAGA ${String(saga).padStart(2, "0")}`,
           `${count} published episodes`,
           () => {
             selectedSaga = saga;
@@ -636,7 +974,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     showBackButton();
 
     createHeading(
-      `SAGA ${String(saga).padStart(2,"0")}`,
+      `SAGA ${String(saga).padStart(2, "0")}`,
       "Choose a season."
     );
 
@@ -649,7 +987,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       library.appendChild(
         createFolder(
           "📁",
-          `SEASON ${String(season).padStart(2,"0")}`,
+          `SEASON ${String(season).padStart(2, "0")}`,
           `${count} published episodes`,
           () => {
             selectedSeason = season;
@@ -671,7 +1009,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     showBackButton();
 
     createHeading(
-      `SEASON ${String(season).padStart(2,"0")}`,
+      `SEASON ${String(season).padStart(2, "0")}`,
       "Choose an arc."
     );
 
@@ -685,7 +1023,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       library.appendChild(
         createFolder(
           "📂",
-          `ARC ${String(arc).padStart(2,"0")}`,
+          `ARC ${String(arc).padStart(2, "0")}`,
           `${count} published episodes`,
           () => renderEpisodes(saga, season, arc)
         )
@@ -704,7 +1042,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     showBackButton();
 
     createHeading(
-      `ARC ${String(arc).padStart(2,"0")}`,
+      `ARC ${String(arc).padStart(2, "0")}`,
       "Select an episode to open the comic."
     );
 
@@ -717,7 +1055,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         (Number(ep.season_number) || 1) === season &&
         Number(ep.arc_number) === arc
       )
-      .sort((a,b) =>
+      .sort((a, b) =>
         Number(a.episode_number) - Number(b.episode_number)
       );
 
@@ -727,24 +1065,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       const number = document.createElement("strong");
       number.textContent =
-        String(episode.episode_number).padStart(3,"0");
+        String(episode.episode_number).padStart(3, "0");
 
       const label = document.createElement("span");
       label.textContent = "EPISODE";
 
-      button.append(number,label);
+      button.append(number, label);
 
       button.addEventListener("click", () => {
-        if (!episode.pdf_path) {
-          alert("Comic PDF is not available yet.");
-          return;
-        }
-
-        const { data } = db.storage
-          .from("astrion-episodes")
-          .getPublicUrl(episode.pdf_path);
-
-        openReader(episode,data.publicUrl);
+        openEpisode(episode);
       });
 
       grid.appendChild(button);
@@ -753,7 +1082,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (arcEpisodes.length === 0) {
       const empty = document.createElement("p");
       empty.className = "library-empty";
-      empty.textContent = "No published episodes in this arc yet.";
+      empty.textContent =
+        "No published episodes in this arc yet.";
+
       library.appendChild(empty);
     } else {
       library.appendChild(grid);
@@ -768,8 +1099,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     const { data, error } = await db
       .from("episodes")
       .select("*")
-      .eq("is_published",true)
-      .order("episode_number",{ascending:true});
+      .eq("is_published", true)
+      .order("episode_number", { ascending: true });
 
     if (error) throw error;
 
@@ -782,13 +1113,17 @@ document.addEventListener("DOMContentLoaded", async () => {
           <p>ASTRION episodes are being prepared.</p>
         </div>
       `;
+
       return;
     }
 
     renderSagas();
 
   } catch (error) {
-    console.error("ASTRION episode loading error:",error);
+    console.error(
+      "ASTRION episode loading error:",
+      error
+    );
 
     library.textContent =
       "Unable to load episodes. Please refresh the page.";
