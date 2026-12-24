@@ -2,10 +2,10 @@
 
 :root {
   --bg: #090711;
-  --panel: #15121f;
-  --purple: #a78bfa;
+  --panel: #151020;
+  --purple: #b47aff;
   --white: #f8f5ff;
-  --muted: #aaa2bd;
+  --muted: #c0b7d1;
 }
 
 * {
@@ -24,22 +24,22 @@ body {
   font-family: 'Space Grotesk', sans-serif;
   padding-bottom: 85px;
   background-image:
-    radial-gradient(ellipse at 75% 5%, #48216b44, transparent 35%),
-    radial-gradient(ellipse at 10% 45%, #251c4840, transparent 40%);
+    radial-gradient(ellipse at 80% 10%, #54208055, transparent 40%),
+    radial-gradient(ellipse at 10% 60%, #28104b44, transparent 40%);
 }
 
 .topbar {
-  height: 68px;
-  padding: 0 20px;
+  min-height: 76px;
+  padding: 12px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #0c0a14ee;
-  border-bottom: 1px solid #ffffff18;
+  gap: 10px;
+  background: #0c0915;
+  border-bottom: 1px solid #9c63ff55;
   position: sticky;
   top: 0;
   z-index: 10;
-  backdrop-filter: blur(15px);
 }
 
 .logo {
@@ -63,94 +63,81 @@ body {
 }
 
 .hero {
-  min-height: 560px;
-  padding: 25px 22px 45px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  padding: 0 0 40px;
   overflow: hidden;
 }
 
 .hero-art {
-  height: 220px;
-  border: 1px solid #a78bfa55;
-  border-radius: 5px;
-  background:
-    radial-gradient(ellipse at center, #7040a766, transparent 55%),
-    repeating-linear-gradient(135deg, #ffffff08 0 1px, transparent 1px 8px),
-    linear-gradient(135deg, #171020, #090711);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
+  width: 100%;
+  height: clamp(230px, 62vw, 430px);
   position: relative;
-  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  background-image:
+    linear-gradient(0deg, #090711 0%, transparent 45%),
+    url("astrion-hero.png?v=3");
+  background-size: cover;
+  background-position: center 38%;
+  background-repeat: no-repeat;
+  border-bottom: 1px solid #a879ff88;
 }
 
-.hero-art::before, .hero-art::after {
-  content: "";
-  position: absolute;
-  width: 170px;
-  height: 260px;
-  border: 1px solid #bda5ff55;
-  transform: rotate(35deg);
+.hero-title {
+  text-align: center;
+  width: 100%;
+  padding: 20px 10px;
+  background: linear-gradient(transparent, #090711dd);
 }
 
-.hero-art::after {
-  transform: rotate(-35deg);
-}
-
-.hero-word {
+.hero-title h1 {
   font-family: Rajdhani, sans-serif;
-  font-size: clamp(44px, 13vw, 75px);
-  font-weight: 700;
-  letter-spacing: 7px;
-  text-shadow: 0 0 25px #a78bfa99;
-  z-index: 1;
+  font-size: clamp(42px, 12vw, 76px);
+  letter-spacing: 5px;
+  text-shadow: 0 0 20px #a45cff;
 }
 
-.hero-sub {
+.hero-title p {
   font-size: 9px;
   letter-spacing: 3px;
-  color: #d3c3ff;
-  z-index: 1;
+  color: #e5d7ff;
 }
 
 .hero-content {
-  padding-top: 32px;
-  max-width: 500px;
+  padding: 32px 22px 10px;
+  max-width: 650px;
 }
 
-.hero-content h1 {
+.hero-content h2 {
   font-family: Rajdhani, sans-serif;
-  font-size: clamp(42px, 12vw, 65px);
-  line-height: .95;
+  font-size: clamp(38px, 10vw, 62px);
+  line-height: .98;
   margin: 14px 0;
-  text-transform: uppercase;
+  font-weight: 700;
 }
 
 .hero-content p:not(.eyebrow) {
   color: var(--muted);
-  line-height: 1.7;
+  line-height: 1.8;
   font-size: 14px;
-  max-width: 360px;
 }
 
 .primary-btn {
   display: inline-block;
-  margin-top: 22px;
-  padding: 14px 22px;
-  color: #100b19;
-  background: var(--purple);
+  margin-top: 23px;
+  padding: 15px 23px;
+  color: #100819;
+  background: linear-gradient(110deg, #c18aff, #9552ed);
   text-decoration: none;
   font-weight: 700;
   font-size: 12px;
   letter-spacing: 1px;
   border-radius: 3px;
+  box-shadow: 0 0 22px #9c55ff66;
 }
 
 .section {
-  padding: 55px 20px;
+  padding: 45px 20px;
 }
 
 .section-heading {
@@ -158,17 +145,13 @@ body {
   align-items: end;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 24px;
+  margin-bottom: 22px;
 }
 
-.section-heading h2, .studio h2 {
+.section-heading h2,
+.studio h2 {
   font-family: Rajdhani, sans-serif;
   font-size: 34px;
-  text-transform: uppercase;
-}
-
-.count {
-  font-size: 8px;
 }
 
 .episode-list {
@@ -179,10 +162,10 @@ body {
 .empty-state {
   padding: 35px 18px;
   text-align: center;
-  border: 1px dashed #a78bfa66;
+  border: 1px solid #9d64e877;
   background:
-    repeating-linear-gradient(135deg, #ffffff05 0 2px, transparent 2px 9px),
-    #15121f;
+    repeating-linear-gradient(135deg, #ffffff08 0 1px, transparent 1px 8px),
+    #151020;
 }
 
 .empty-state span {
@@ -193,10 +176,12 @@ body {
 .empty-state h3 {
   margin: 12px 0 8px;
   font-family: Rajdhani, sans-serif;
-  font-size: 22px;
+  font-size: 23px;
 }
 
-.empty-state p, .universe p, .studio p {
+.empty-state p,
+.universe p,
+.studio p {
   color: var(--muted);
   line-height: 1.7;
   font-size: 13px;
@@ -204,11 +189,11 @@ body {
 
 .universe {
   margin: 15px 20px;
-  padding: 40px 25px;
+  padding: 38px 24px;
+  border: 1px solid #a879ff88;
   background:
-    repeating-linear-gradient(135deg, #ffffff08 0 1px, transparent 1px 8px),
-    linear-gradient(135deg, #26163d, #100d1a);
-  border: 1px solid #a78bfa55;
+    linear-gradient(110deg, #10091cbb, #271341dd),
+    repeating-linear-gradient(135deg, #ffffff08 0 1px, transparent 1px 8px);
 }
 
 .universe h2 {
@@ -216,7 +201,6 @@ body {
   font-size: 42px;
   line-height: 1;
   margin: 16px 0;
-  text-transform: uppercase;
 }
 
 .studio {
@@ -224,7 +208,7 @@ body {
 }
 
 .copyright {
-  margin-top: 30px;
+  margin-top: 28px;
   font-size: 10px !important;
 }
 
@@ -233,9 +217,9 @@ body {
   bottom: 0;
   left: 0;
   right: 0;
-  height: 68px;
-  background: #100d19f5;
-  border-top: 1px solid #ffffff20;
+  height: 70px;
+  background: #100b19f5;
+  border-top: 1px solid #a879ff55;
   display: flex;
   justify-content: space-around;
   align-items: center;
@@ -245,76 +229,45 @@ body {
 
 .bottom-nav a {
   text-decoration: none;
-  color: #b8afc9;
+  color: #c2afd9;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  font-size: 20px;
+  font-size: 22px;
 }
 
 .bottom-nav a span {
   font-size: 10px;
 }
 
-.bottom-nav a:focus, .bottom-nav a:hover {
+.bottom-nav a:hover {
   color: var(--purple);
 }
 
 @media (min-width: 700px) {
-  .hero, .section, .universe, .studio {
-    max-width: 1000px;
+  .hero {
+    max-width: 1100px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 25px;
+    gap: 30px;
+  }
+
+  .hero-art {
+    height: 380px;
+    border: 1px solid #a879ff88;
+  }
+
+  .section, .universe, .studio {
+    max-width: 1050px;
     margin-left: auto;
     margin-right: auto;
   }
 
-  .hero {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    gap: 40px;
-  }
-
-  .hero-art {
-    height: 360px;
-  }
-
   .episode-list {
     grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-/* ASTRION ILLUSTRATED HERO BANNER */
-
-.hero-art {
-  height: 280px;
-  background-image:
-    linear-gradient(180deg, transparent 65%, #09071166),
-    url("astrion-hero.png");
-  background-size: cover;
-  background-position: center;
-  border: 1px solid #a78bfa;
-  box-shadow: 0 0 25px #8b45ff35;
-  border-radius: 5px;
-}
-
-.hero-art::before,
-.hero-art::after {
-  display: none;
-}
-
-.hero-word {
-  font-size: clamp(42px, 12vw, 70px);
-  color: white;
-  text-shadow: 0 0 15px #a855f7, 0 0 35px #7c3aed;
-}
-
-.hero-sub {
-  text-shadow: 0 2px 8px #000;
-}
-
-@media (min-width: 700px) {
-  .hero-art {
-    height: 360px;
   }
 }
