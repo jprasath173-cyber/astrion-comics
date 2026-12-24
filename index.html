@@ -5,8 +5,93 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090711">
   <title>ASTRION STUDIOS | Anime Universe</title>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
+  <style>
+    /* Character profile layout */
+    #character-profile .profile-card {
+      display: grid !important;
+      grid-template-columns: 120px minmax(0, 1fr) !important;
+      gap: 20px !important;
+      align-items: center !important;
+      background: #151020 !important;
+      border: 1px solid rgba(181,140,255,.25) !important;
+      padding: 18px !important;
+      border-radius: 14px;
+    }
+
+    #character-profile .profile-image-wrap {
+      width: 120px !important;
+      height: 150px !important;
+      min-height: 150px !important;
+      max-height: 150px !important;
+      overflow: hidden;
+      border-radius: 9px;
+      background: #211831;
+    }
+
+    #character-profile .profile-image-wrap img {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      object-fit: cover !important;
+    }
+
+    #character-profile .profile-information {
+      min-width: 0;
+      padding: 5px !important;
+    }
+
+    /* Restore dark cast cards */
+    #characters .cast-card {
+      background: linear-gradient(145deg,#211831,#110f1d) !important;
+      color: #f5f1ff !important;
+      border: 1px solid rgba(181,140,255,.25) !important;
+    }
+
+    #characters .cast-card strong {
+      color: #f5f1ff !important;
+    }
+
+    #characters .cast-card span {
+      color: #e8c47a !important;
+    }
+
+    #characters .cast-card:hover {
+      background: linear-gradient(145deg,#302047,#171125) !important;
+    }
+
+    @media(max-width:650px) {
+      #character-profile .profile-card {
+        grid-template-columns: 95px minmax(0,1fr) !important;
+        gap: 12px !important;
+        padding: 12px !important;
+      }
+
+      #character-profile .profile-image-wrap {
+        width: 95px !important;
+        height: 125px !important;
+        min-height: 125px !important;
+        max-height: 125px !important;
+      }
+
+      #character-profile .profile-information {
+        padding: 3px !important;
+      }
+
+      #character-profile .profile-information h2 {
+        font-size: 20px !important;
+        overflow-wrap: anywhere;
+      }
+
+      #character-profile .profile-divider {
+        margin: 12px 0 !important;
+      }
+    }
+  </style>
 </head>
+
 <body>
 
 <header class="topbar">
@@ -30,7 +115,6 @@
 
     <button class="astrion-folder" onclick="showAnime()">
       <div class="folder-top">✦ ORIGINAL ANIME SERIES</div>
-
       <div class="folder-art">
         <img src="astrion-hero.png" alt="ASTRION anime cover">
         <div class="folder-overlay">
@@ -39,7 +123,6 @@
           <small>THE UNIVERSE BEYOND IMAGINATION</small>
         </div>
       </div>
-
       <div class="folder-info">
         <div>
           <h2>ASTRION</h2>
@@ -47,7 +130,6 @@
         </div>
         <span class="folder-arrow">↗</span>
       </div>
-
       <div class="folder-footer">OPEN ANIME FOLDER →</div>
     </button>
 
@@ -57,7 +139,6 @@
       <p>Original stories. Infinite imagination.</p>
     </section>
   </section>
-
 
   <!-- ANIME PAGE -->
   <section id="anime-screen" hidden>
@@ -75,7 +156,6 @@
       </div>
     </div>
 
-
     <!-- STORY -->
     <section class="info-section">
       <p class="eyebrow">THE STORY</p>
@@ -89,11 +169,9 @@
       </p>
     </section>
 
-
     <!-- SERIES INFORMATION -->
     <section class="info-section">
       <p class="eyebrow">SERIES INFORMATION</p>
-
       <div class="info-grid">
         <div><span>CREATOR</span><strong>Jeevan Prasath</strong></div>
         <div><span>STUDIO</span><strong>ASTRION STUDIOS</strong></div>
@@ -107,14 +185,12 @@
       </div>
     </section>
 
-
-    <!-- CAST AND CHARACTER PROFILES -->
+    <!-- CAST -->
     <section class="info-section" id="characters">
 
       <div id="cast-view">
         <p class="eyebrow">MEET THE CAST</p>
         <h2>THE CHARACTERS</h2>
-
         <p class="section-description">
           Select a character to explore their ASTRION profile.
         </p>
@@ -124,55 +200,42 @@
           <button class="cast-card" onclick="openCharacter('sora')">
             <strong>Sora</strong><span>Jeevan</span>
           </button>
-
           <button class="cast-card" onclick="openCharacter('floryn')">
             <strong>Floryn</strong><span>Shreya</span>
           </button>
-
           <button class="cast-card" onclick="openCharacter('ling')">
             <strong>Ling</strong><span>San</span>
           </button>
-
           <button class="cast-card" onclick="openCharacter('wanwan')">
             <strong>Wanwan</strong><span>Unknown</span>
           </button>
-
           <button class="cast-card" onclick="openCharacter('lapulapu')">
             <strong>Lapu-Lapu</strong><span>Sanjay</span>
           </button>
-
           <button class="cast-card" onclick="openCharacter('julian')">
             <strong>Julian</strong><span>Vasee</span>
           </button>
-
           <button class="cast-card" onclick="openCharacter('hanabi')">
             <strong>Hanabi</strong><span>Wayway</span>
           </button>
-
           <button class="cast-card" onclick="openCharacter('leo')">
             <strong>Leo</strong><span>Preetham</span>
           </button>
-
           <button class="cast-card" onclick="openCharacter('ami')">
             <strong>Ami</strong><span>Amirdha</span>
           </button>
-
           <button class="cast-card" onclick="openCharacter('patrick')">
             <strong>Patrick</strong><span>Darshan</span>
           </button>
-
           <button class="cast-card" onclick="openCharacter('mt')">
             <strong>MT</strong><span>Madhan</span>
           </button>
-
           <button class="cast-card" onclick="openCharacter('abi')">
             <strong>Abi</strong><span>Abishake</span>
           </button>
-
           <button class="cast-card" onclick="openCharacter('smug')">
             <strong>Smug</strong><span>Sachin</span>
           </button>
-
           <button class="cast-card" onclick="openCharacter('hari')">
             <strong>Hari</strong><span>Harikrishnan</span>
           </button>
@@ -185,8 +248,7 @@
         <p class="cast-note">Names below each character are cast credits.</p>
       </div>
 
-
-      <!-- INDIVIDUAL CHARACTER PROFILE -->
+      <!-- PROFILE: INSIDE THE SAME CAST SECTION -->
       <div id="character-profile" hidden>
 
         <button class="profile-back" onclick="closeCharacter()">
@@ -194,7 +256,6 @@
         </button>
 
         <div class="profile-card">
-
           <div class="profile-image-wrap">
             <img id="profile-image" src="" alt="">
           </div>
@@ -202,38 +263,30 @@
           <div class="profile-information">
             <p class="eyebrow">ASTRION CHARACTER PROFILE</p>
             <h2 id="profile-name">Character</h2>
-
             <p class="profile-credit">
               CAST CREDIT: <strong id="profile-credit"></strong>
             </p>
-
             <div class="profile-divider"></div>
-
             <h3>INTRODUCTION</h3>
             <p id="profile-description"></p>
-
             <p class="profile-universe">
               A CHARACTER FROM THE ASTRION UNIVERSE
             </p>
           </div>
-
         </div>
+
       </div>
-
     </section>
-
 
     <!-- EPISODE LIBRARY -->
     <section class="info-section" id="episodes">
       <p class="eyebrow">THE ADVENTURE CONTINUES</p>
       <h2>EPISODE LIBRARY</h2>
       <p>Choose your saga, season, arc and episode.</p>
-
       <div id="episode-list">
         <p>Loading ASTRION library...</p>
       </div>
     </section>
-
 
     <!-- FOOTER -->
     <section class="info-section">
@@ -244,27 +297,21 @@
     </section>
 
   </section>
-
 </main>
-
 
 <!-- BOTTOM NAVIGATION -->
 <nav class="bottom-nav">
   <a href="#" onclick="showHome(); return false;">⌂<span>Home</span></a>
-
   <a href="#episodes" onclick="navigateTo('episodes'); return false;">
     ▤<span>Episodes</span>
   </a>
-
   <a href="#characters" onclick="navigateTo('characters'); return false;">
     ✧<span>Characters</span>
   </a>
-
   <a href="#about" onclick="navigateTo('about'); return false;">
     ◇<span>About</span>
   </a>
 </nav>
-
 
 <script>
 const astrionCharacters = {
@@ -274,91 +321,78 @@ const astrionCharacters = {
     image: "sora.png",
     description: "The central protagonist of ASTRION. Sora is playful, innocent and caring, with a personality that can change dramatically when the people he cares about are in danger."
   },
-
   floryn: {
     name: "Floryn",
     credit: "Shreya",
     image: "floryn.png",
     description: "A caring and warm-hearted member of the ASTRION cast. Floryn combines a playful side with maturity and deep concern for the people around her."
   },
-
   ling: {
     name: "Ling",
     credit: "San",
     image: "ling.png",
     description: "Sora's best friend. Ling has a lively personality, enjoys teasing his friends and can be both funny and serious when the situation demands it."
   },
-
   wanwan: {
     name: "Wanwan",
     credit: "Unknown",
     image: "wanwan.png",
     description: "A composed and elegant character in the ASTRION universe."
   },
-
   lapulapu: {
     name: "Lapu-Lapu",
     credit: "Sanjay",
     image: "lapulapu.png",
     description: "A mature, responsible and caring member of the cast. He is an important family figure to Sora and Ling."
   },
-
   julian: {
     name: "Julian",
     credit: "Vasee",
     image: "julian.png",
     description: "Sora's younger brother. Julian is calm, mature and cool-headed, with a relaxed personality."
   },
-
   hanabi: {
     name: "Hanabi",
     credit: "Wayway",
     image: "hanabi.png",
     description: "A friend of Sora and Ling in the ASTRION universe."
   },
-
   leo: {
     name: "Leo",
     credit: "Preetham",
     image: "leo.png",
     description: "A peaceful person who prefers a quiet life and cares deeply about Ami."
   },
-
   ami: {
     name: "Ami",
     credit: "Amirdha",
     image: "ami.png",
     description: "A quiet and mature character whose personal story is an important part of ASTRION."
   },
-
   patrick: {
     name: "Patrick",
     credit: "Darshan",
     image: "patrick.png",
     description: "A major figure in the ASTRION universe. His presence is closely connected to the larger mysteries of the story."
   },
-
   mt: {
     name: "MT",
     credit: "Madhan",
     image: "mt.png",
     description: "A mysterious character whose story is connected to the wider events of ASTRION."
   },
-
   abi: {
     name: "Abi",
     credit: "Abishake",
     image: "abi.png",
     description: "A character who plays a role in the larger ASTRION story."
   },
-
   smug: {
     name: "Smug",
     credit: "Sachin",
     image: "smug.png",
     description: "A mysterious member of the ASTRION cast."
   },
-
   hari: {
     name: "Hari",
     credit: "Harikrishnan",
@@ -367,13 +401,11 @@ const astrionCharacters = {
   }
 };
 
-
 function showHome() {
   document.getElementById("home-screen").hidden = false;
   document.getElementById("anime-screen").hidden = true;
   window.scrollTo(0, 0);
 }
-
 
 function showAnime() {
   document.getElementById("home-screen").hidden = true;
@@ -381,10 +413,8 @@ function showAnime() {
   window.scrollTo(0, 0);
 }
 
-
 function openCharacter(id) {
   const character = astrionCharacters[id];
-
   if (!character) return;
 
   document.getElementById("cast-view").hidden = true;
@@ -400,38 +430,46 @@ function openCharacter(id) {
   image.src = character.image;
   image.alt = character.name;
 
-  window.scrollTo(0, 0);
+  /* Keep the profile in the cast section */
+  document.getElementById("characters").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
 }
-
 
 function closeCharacter() {
   document.getElementById("character-profile").hidden = true;
   document.getElementById("cast-view").hidden = false;
 
-  document.getElementById("characters").scrollIntoView();
+  document.getElementById("characters").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
 }
-
 
 function navigateTo(section) {
   showAnime();
 
   setTimeout(() => {
     if (section === "about") {
-      document.querySelector(".info-grid").scrollIntoView();
+      document.querySelector(".info-grid").scrollIntoView({
+        behavior: "smooth"
+      });
     } else {
       if (section === "characters") closeCharacterIfOpen();
-      document.getElementById(section).scrollIntoView();
+
+      document.getElementById(section).scrollIntoView({
+        behavior: "smooth"
+      });
     }
   }, 100);
 }
-
 
 function closeCharacterIfOpen() {
   document.getElementById("character-profile").hidden = true;
   document.getElementById("cast-view").hidden = false;
 }
 </script>
-
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
