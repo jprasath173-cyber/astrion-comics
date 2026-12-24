@@ -25,9 +25,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   let currentView = "sagas";
   let selectedSaga = null;
   let selectedSeason = null;
-  let commentOffset = 0;
-  let commentsFinished = false;
-  let episodeRatings = new Map();
+
+  const ratingSummaries = new Map();
 
   episodeList.textContent = "Loading ASTRION library...";
 
@@ -143,10 +142,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       overflow-wrap: anywhere;
     }
 
-    .episode-rating-small {
-      color: #f2ce80 !important;
+    .episode-rating-line {
+      display: block;
+      color: #e8c47a !important;
       font-size: 10px !important;
-      margin-top: 5px !important;
+      margin-top: 6px;
     }
 
     .library-empty {
@@ -154,6 +154,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       text-align: center;
       padding: 25px 10px;
     }
+
+    /* EPISODE SEARCH */
 
     .astrion-search {
       margin: 18px 0 22px;
@@ -168,7 +170,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       color: white;
       font-size: 15px;
       outline: none;
-      box-sizing: border-box;
     }
 
     .astrion-search input:focus {
@@ -197,6 +198,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       border: 1px solid #70528f;
       border-radius: 12px;
       cursor: pointer;
+    }
+
+    .episode-search-result:active {
+      transform: scale(.98);
     }
 
     .episode-search-result strong {
@@ -260,7 +265,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       margin-top: 5px;
     }
 
-    /* PDF READER */
+    /* READER */
 
     .astrion-reader {
       position: fixed;
@@ -370,66 +375,271 @@ document.addEventListener("DOMContentLoaded", async () => {
       overflow-wrap: anywhere;
     }
 
-    /* END OF EPISODE */
+    /* RATING POPUP */
 
-    .astrion-completion {
-      max-width: 850px;
-      margin: 25px auto;
-      padding: 25px 15px;
-      box-sizing: border-box;
-      border: 1px solid #70528f;
-      border-radius: 15px;
-      background: linear-gradient(145deg,#211735,#110d1d);
+    .astrion-rating-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100002;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(4,3,12,.88);
+      backdrop-filter: blur(9px);
     }
 
-    .astrion-completion h2 {
-      color: #e0ccff;
-      font-size: 22px;
+    .astrion-rating-card {
+      width: min(100%, 440px);
+      max-height: 90vh;
+      overflow-y: auto;
+      text-align: center;
+      padding: 25px 20px;
+      border: 1px solid rgba(194,151,255,.55);
+      border-radius: 22px;
+      background: linear-gradient(145deg,#251638,#100d1d);
+      box-shadow: 0 20px 80px rgba(0,0,0,.65);
     }
 
-    .astrion-completion p {
-      color: #c2b4d4;
+    .astrion-rating-mascots {
+      display: block;
+      width: 100%;
+      max-width: 280px;
+      height: 145px;
+      object-fit: contain;
+      margin: 0 auto 12px;
+    }
+
+    .astrion-rating-card h2 {
+      color: #f1dcff;
+      font-size: 21px;
+      margin-bottom: 9px;
+    }
+
+    .astrion-rating-card p {
+      color: #c5b4d8;
       font-size: 13px;
+      line-height: 1.6;
     }
 
     .astrion-rating-stars {
       display: flex;
       justify-content: center;
-      gap: 7px;
-      margin: 20px 0;
+      gap: 8px;
+      margin: 22px 0 14px;
     }
 
-    .astrion-rating-stars button {
+    .astrion-rating-star {
       border: 0;
       background: transparent;
-      color: #746681;
-      font-size: 36px;
-      padding: 2px;
+      color: #6e607d;
+      font-size: 39px;
+      line-height: 1;
+      padding: 3px;
       cursor: pointer;
+      transition: transform .15s, color .15s;
     }
 
-    .astrion-rating-stars button.selected {
-      color: #f2ce80;
+    .astrion-rating-star.active {
+      color: #f1c75c;
     }
 
-    .astrion-rating-status {
-      min-height: 22px;
-      color: #e0ccff !important;
+    .astrion-rating-star:active {
+      transform: scale(1.2);
+    }
+
+    .astrion-rating-message {
+      min-height: 25px;
+      margin: 8px 0 14px;
+      color: #e8c47a !important;
       font-size: 13px !important;
     }
 
-    .astrion-mascots {
-      width: 100%;
-      max-width: 260px;
-      height: auto;
-      display: block;
-      margin: 12px auto;
-      border-radius: 12px;
+    .astrion-rating-close {
+      border: 1px solid #8060a8;
+      border-radius: 9px;
+      padding: 10px 20px;
+      color: white;
+      background: #211735;
+      cursor: pointer;
     }
 
-    .astrion-finish-sentinel {
-      height: 8px;
+    .astrion-rating-star:disabled {
+      opacity: .5;
+      cursor: wait;
+    }
+
+    /* COMMUNITY */
+
+    .community-rating-card {
+      margin: 24px auto;
+      max-width: 690px;
+      padding: 25px 18px;
+      border: 1px solid rgba(232,196,122,.4);
+      border-radius: 18px;
+      background: rgba(22,15,37,.78);
+      text-align: center;
+    }
+
+    .community-rating-card h2 {
+      color: #e8c47a;
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .community-rating-number {
+      color: #f5d47e;
+      font-size: 38px;
+      font-weight: 800;
+      margin: 8px 0;
+    }
+
+    .community-rating-stars {
+      color: #f1c75c;
+      font-size: 23px;
+      letter-spacing: 3px;
+    }
+
+    .community-rating-count {
+      color: #c2b4d4;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .community-comments {
+      max-width: 690px;
+      margin: 30px auto;
+      padding: 22px 18px;
+      text-align: left;
+      border: 1px solid rgba(181,140,255,.25);
+      border-radius: 18px;
+      background: rgba(18,13,32,.78);
+    }
+
+    .community-comments h2 {
+      color: #e0ccff;
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+
+    .community-comments-intro {
+      color: #b9a9ca;
+      font-size: 12px;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .community-comment-item {
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(181,140,255,.18);
+    }
+
+    .community-comment-item:last-child {
+      border-bottom: 0;
+    }
+
+    .community-comment-name {
+      color: #e8c47a;
+      font-weight: 800;
+      font-size: 13px;
+      margin-bottom: 7px;
+    }
+
+    .community-comment-text {
+      color: #e2d9ee;
+      font-size: 13px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .community-comment-date {
+      color: #91849f;
+      font-size: 10px;
+      margin-top: 8px;
+    }
+
+    .community-comment-form {
+      margin-top: 22px;
+      display: grid;
+      gap: 11px;
+    }
+
+    .community-comment-form input,
+    .community-comment-form textarea {
       width: 100%;
+      border: 1px solid #70528f;
+      border-radius: 10px;
+      padding: 13px;
+      background: rgba(10,8,20,.85);
+      color: white;
+      font: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .community-comment-form textarea {
+      min-height: 105px;
+      resize: vertical;
+    }
+
+    .community-comment-form input:focus,
+    .community-comment-form textarea:focus {
+      border-color: #c9a5ff;
+    }
+
+    .community-comment-form button,
+    .community-see-more {
+      border: 1px solid #8963b8;
+      border-radius: 10px;
+      padding: 12px 17px;
+      background: #291b40;
+      color: #f1e5ff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .community-comment-form button:disabled,
+    .community-see-more:disabled {
+      opacity: .55;
+      cursor: wait;
+    }
+
+    .community-comment-status {
+      min-height: 20px;
+      color: #e8c47a;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .community-see-more {
+      display: block;
+      margin: 18px auto 0;
+    }
+
+    .community-no-comments {
+      color: #b9a9ca;
+      text-align: center;
+      padding: 18px 5px;
+      font-size: 13px;
+    }
+
+    @media(max-width:650px) {
+      .astrion-rating-card {
+        padding: 22px 15px;
+      }
+
+      .astrion-rating-mascots {
+        height: 120px;
+      }
+
+      .astrion-rating-star {
+        font-size: 34px;
+      }
+
+      .community-comments {
+        padding: 19px 14px;
+      }
     }
 
     @media(max-width:380px) {
@@ -440,139 +650,43 @@ document.addEventListener("DOMContentLoaded", async () => {
       .reader-navigation button {
         font-size: 10px;
       }
-
-      .astrion-rating-stars button {
-        font-size: 31px;
-      }
-    }
-
-    /* COMMUNITY */
-
-    .community-rating,
-    .community-comments {
-      margin-top: 22px;
-      padding: 18px;
-      border: 1px solid rgba(181,140,255,.25);
-      border-radius: 14px;
-      background: rgba(20,13,36,.65);
-      color: white;
-    }
-
-    #overall-rating-value {
-      color: #f2ce80;
-      font-size: 34px;
-      font-weight: 800;
-      margin: 8px 0;
-    }
-
-    #overall-rating-stars {
-      color: #f2ce80;
-      font-size: 25px;
-      letter-spacing: 3px;
-    }
-
-    #overall-rating-count {
-      color: #b9a9ca;
-      font-size: 12px;
-    }
-
-    .community-comment {
-      padding: 14px 0;
-      border-bottom: 1px solid rgba(181,140,255,.18);
-      text-align: left;
-    }
-
-    .community-comment:last-child {
-      border-bottom: 0;
-    }
-
-    .community-comment strong {
-      color: #e0ccff;
-      font-size: 14px;
-    }
-
-    .community-comment p {
-      color: #eee7f8;
-      font-size: 13px;
-      line-height: 1.6;
-      overflow-wrap: anywhere;
-    }
-
-    .community-comment time {
-      color: #a998bc;
-      font-size: 10px;
-    }
-
-    .comment-form input,
-    .comment-form textarea {
-      display: block;
-      width: 100%;
-      box-sizing: border-box;
-      margin: 12px 0;
-      padding: 13px;
-      border-radius: 10px;
-      border: 1px solid #70528f;
-      background: #171225;
-      color: white;
-      font: inherit;
-    }
-
-    .comment-form textarea {
-      resize: vertical;
-    }
-
-    .comment-form button,
-    #comments-more {
-      border: 1px solid #8054ae;
-      border-radius: 9px;
-      background: #7042a8;
-      color: white;
-      padding: 12px 18px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    #comments-more {
-      margin-top: 15px;
-    }
-
-    #comment-status {
-      color: #e0ccff;
-      font-size: 12px;
-    }
-
-    @media(max-width:650px) {
-      .community-rating,
-      .community-comments {
-        padding: 14px;
-      }
     }
   `;
 
   document.head.appendChild(styles);
 
   // =====================================
-  // ANONYMOUS AUTHENTICATION
+  // AUTHENTICATION
   // =====================================
 
   async function ensureAnonymousUser() {
-    const { data: sessionData, error: sessionError } =
-      await db.auth.getSession();
+    try {
+      const { data: sessionData, error: sessionError } =
+        await db.auth.getSession();
 
-    if (sessionError) throw sessionError;
+      if (sessionError) throw sessionError;
 
-    if (sessionData.session) {
-      currentUser = sessionData.session.user;
+      if (sessionData.session?.user) {
+        currentUser = sessionData.session.user;
+        return currentUser;
+      }
+
+      const { data, error } = await db.auth.signInAnonymously();
+
+      if (error) throw error;
+
+      currentUser = data.user || data.session?.user || null;
+
       return currentUser;
+
+    } catch (error) {
+      console.error("ASTRION anonymous sign-in error:", error);
+      currentUser = null;
+      return null;
     }
-
-    const { data, error } = await db.auth.signInAnonymously();
-
-    if (error) throw error;
-
-    currentUser = data.user;
-    return currentUser;
   }
+
+  await ensureAnonymousUser();
 
   // =====================================
   // RECENTLY READ STORAGE
@@ -616,6 +730,493 @@ document.addEventListener("DOMContentLoaded", async () => {
     } catch (error) {
       console.warn("Could not save reading history:", error);
     }
+  }
+
+  // =====================================
+  // RATING HELPERS
+  // =====================================
+
+  function getRatingSummary(episode) {
+    return ratingSummaries.get(String(episode.id)) || {
+      average_rating: null,
+      total_ratings: 0
+    };
+  }
+
+  function formatRating(episode) {
+    const summary = getRatingSummary(episode);
+    const count = Number(summary.total_ratings) || 0;
+    const average = Number(summary.average_rating);
+
+    if (!count || !Number.isFinite(average)) {
+      return "☆ No ratings";
+    }
+
+    return `★ ${average.toFixed(1)} · ${count} rating${count === 1 ? "" : "s"}`;
+  }
+
+  async function loadEpisodeRatings() {
+    if (!episodes.length) return;
+
+    const { data, error } = await db
+      .from("episode_rating_summary")
+      .select("episode_id,average_rating,total_ratings");
+
+    if (error) {
+      console.warn("Could not load episode ratings:", error);
+      return;
+    }
+
+    ratingSummaries.clear();
+
+    (data || []).forEach(item => {
+      ratingSummaries.set(String(item.episode_id), {
+        average_rating: item.average_rating,
+        total_ratings: item.total_ratings
+      });
+    });
+  }
+
+  async function loadOverallRating() {
+    const averageElement = document.getElementById(
+      "overall-rating-value"
+    );
+
+    const starsElement = document.getElementById(
+      "overall-rating-stars"
+    );
+
+    const countElement = document.getElementById(
+      "overall-rating-count"
+    );
+
+    if (!averageElement || !starsElement || !countElement) {
+      return;
+    }
+
+    averageElement.textContent = "—";
+    starsElement.textContent = "☆☆☆☆☆";
+    countElement.textContent = "Loading ratings...";
+
+    const { data, error } = await db
+      .from("astrion_rating_summary")
+      .select("average_rating,total_ratings,rated_episodes")
+      .maybeSingle();
+
+    if (error) {
+      console.warn("Could not load overall rating:", error);
+      countElement.textContent = "Rating information unavailable.";
+      return;
+    }
+
+    const count = Number(data?.total_ratings) || 0;
+    const average = Number(data?.average_rating);
+
+    if (!count || !Number.isFinite(average)) {
+      averageElement.textContent = "—";
+      starsElement.textContent = "☆☆☆☆☆";
+      countElement.textContent = "Be the first to rate ASTRION!";
+      return;
+    }
+
+    averageElement.textContent = average.toFixed(1);
+
+    const rounded = Math.max(0, Math.min(5, Math.round(average)));
+
+    starsElement.textContent =
+      "★".repeat(rounded) + "☆".repeat(5 - rounded);
+
+    countElement.textContent =
+      `${count} rating${count === 1 ? "" : "s"} across ${Number(data.rated_episodes) || 0} rated episode(s)`;
+  }
+
+  async function submitEpisodeRating(episode, rating, messageElement, starButtons) {
+    if (!currentUser) {
+      const user = await ensureAnonymousUser();
+
+      if (!user) {
+        messageElement.textContent =
+          "Rating is temporarily unavailable. Please try again.";
+        return;
+      }
+    }
+
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      return;
+    }
+
+    starButtons.forEach(button => {
+      button.disabled = true;
+    });
+
+    messageElement.textContent = "Saving your rating...";
+
+    const { error } = await db.rpc("submit_episode_rating", {
+      p_episode_id: episode.id,
+      p_rating: rating
+    });
+
+    if (error) {
+      console.error("Rating submission error:", error);
+      messageElement.textContent =
+        "Could not save your rating. Please try again.";
+
+      starButtons.forEach(button => {
+        button.disabled = false;
+      });
+
+      return;
+    }
+
+    try {
+      localStorage.setItem(
+        `astrion_my_rating_${episode.id}`,
+        String(rating)
+      );
+    } catch (error) {
+      console.warn("Could not save local rating display:", error);
+    }
+
+    messageElement.textContent =
+      "Thank you for rating ASTRION! ✨";
+
+    starButtons.forEach((button, index) => {
+      button.classList.toggle("active", index < rating);
+    });
+
+    await loadEpisodeRatings();
+    await loadOverallRating();
+
+    if (currentView === "episodes" && selectedSaga !== null) {
+      renderEpisodes(
+        selectedSaga,
+        selectedSeason,
+        Number(episode.arc_number)
+      );
+    }
+  }
+
+  function openRatingPopup(episode) {
+    if (!episode || !episode.id) return;
+
+    const existing = document.querySelector(
+      ".astrion-rating-overlay"
+    );
+
+    if (existing) existing.remove();
+
+    const overlay = document.createElement("div");
+    overlay.className = "astrion-rating-overlay";
+
+    const card = document.createElement("div");
+    card.className = "astrion-rating-card";
+
+    const mascot = document.createElement("img");
+    mascot.className = "astrion-rating-mascots";
+    mascot.src = "astrion-mascots.png";
+    mascot.alt = "Chibi Sora and Floryn";
+
+    mascot.onerror = () => {
+      mascot.style.display = "none";
+    };
+
+    const heading = document.createElement("h2");
+    heading.textContent = "How was this episode?";
+
+    const description = document.createElement("p");
+    description.textContent =
+      `Share your rating for ASTRION Episode ${episode.episode_number}.`;
+
+    const stars = document.createElement("div");
+    stars.className = "astrion-rating-stars";
+
+    const message = document.createElement("p");
+    message.className = "astrion-rating-message";
+
+    let previousRating = 0;
+
+    try {
+      previousRating = Number(
+        localStorage.getItem(`astrion_my_rating_${episode.id}`)
+      ) || 0;
+    } catch {
+      previousRating = 0;
+    }
+
+    const starButtons = [];
+
+    for (let i = 1; i <= 5; i++) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "astrion-rating-star";
+      button.textContent = "★";
+      button.setAttribute("aria-label", `${i} out of 5 stars`);
+
+      if (i <= previousRating) {
+        button.classList.add("active");
+      }
+
+      button.addEventListener("click", () => {
+        submitEpisodeRating(
+          episode,
+          i,
+          message,
+          starButtons
+        );
+      });
+
+      starButtons.push(button);
+      stars.appendChild(button);
+    }
+
+    const closeButton = document.createElement("button");
+    closeButton.className = "astrion-rating-close";
+    closeButton.textContent = "CLOSE";
+
+    closeButton.addEventListener("click", () => {
+      overlay.remove();
+    });
+
+    card.append(
+      mascot,
+      heading,
+      description,
+      stars,
+      message,
+      closeButton
+    );
+
+    overlay.appendChild(card);
+
+    overlay.addEventListener("click", event => {
+      if (event.target === overlay) {
+        overlay.remove();
+      }
+    });
+
+    document.body.appendChild(overlay);
+  }
+
+  // =====================================
+  // COMMUNITY COMMENTS
+  // =====================================
+
+  let commentsOffset = 0;
+  let commentsFinished = false;
+  let commentsLoading = false;
+
+  function createCommentElement(comment) {
+    const item = document.createElement("article");
+    item.className = "community-comment-item";
+
+    const name = document.createElement("div");
+    name.className = "community-comment-name";
+    name.textContent = comment.nickname || "ASTRION Reader";
+
+    const body = document.createElement("p");
+    body.className = "community-comment-text";
+    body.textContent = comment.body || "";
+
+    const date = document.createElement("div");
+    date.className = "community-comment-date";
+
+    if (comment.created_at) {
+      const parsedDate = new Date(comment.created_at);
+
+      date.textContent = Number.isNaN(parsedDate.getTime())
+        ? ""
+        : parsedDate.toLocaleDateString();
+    }
+
+    item.append(name, body, date);
+
+    return item;
+  }
+
+  async function loadComments(reset = false) {
+    const list = document.getElementById(
+      "community-comment-list"
+    );
+
+    const moreButton = document.getElementById(
+      "comments-more"
+    );
+
+    if (!list || commentsLoading) return;
+
+    if (reset) {
+      commentsOffset = 0;
+      commentsFinished = false;
+      list.innerHTML = "";
+    }
+
+    if (commentsFinished) {
+      if (moreButton) moreButton.hidden = true;
+      return;
+    }
+
+    commentsLoading = true;
+
+    if (moreButton) {
+      moreButton.disabled = true;
+      moreButton.textContent = "Loading...";
+    }
+
+    try {
+      const { data, error } = await db
+        .from("community_comments")
+        .select("id,nickname,body,created_at")
+        .eq("is_approved", true)
+        .order("created_at", { ascending: false })
+        .range(
+          commentsOffset,
+          commentsOffset + COMMENT_PAGE_SIZE - 1
+        );
+
+      if (error) throw error;
+
+      const comments = data || [];
+
+      if (comments.length === 0 && commentsOffset === 0) {
+        const empty = document.createElement("p");
+        empty.className = "community-no-comments";
+        empty.textContent =
+          "No approved comments yet. Be the first to share your thoughts!";
+
+        list.appendChild(empty);
+      }
+
+      comments.forEach(comment => {
+        list.appendChild(createCommentElement(comment));
+      });
+
+      commentsOffset += comments.length;
+
+      if (comments.length < COMMENT_PAGE_SIZE) {
+        commentsFinished = true;
+      }
+
+    } catch (error) {
+      console.error("Could not load comments:", error);
+
+      if (commentsOffset === 0) {
+        const errorMessage = document.createElement("p");
+        errorMessage.className = "community-no-comments";
+        errorMessage.textContent =
+          "Comments are temporarily unavailable.";
+
+        list.appendChild(errorMessage);
+      }
+
+    } finally {
+      commentsLoading = false;
+
+      if (moreButton) {
+        moreButton.disabled = false;
+        moreButton.textContent = "SEE MORE";
+        moreButton.hidden = commentsFinished;
+      }
+    }
+  }
+
+  async function submitComment() {
+    const nicknameInput = document.getElementById(
+      "comment-nickname"
+    );
+
+    const bodyInput = document.getElementById(
+      "comment-body"
+    );
+
+    const submitButton = document.getElementById(
+      "comment-submit"
+    );
+
+    const status = document.getElementById(
+      "comment-status"
+    );
+
+    if (!nicknameInput || !bodyInput || !submitButton || !status) {
+      return;
+    }
+
+    const nickname = nicknameInput.value.trim();
+    const body = bodyInput.value.trim();
+
+    if (nickname.length < 2 || nickname.length > 20) {
+      status.textContent =
+        "Nickname must be between 2 and 20 characters.";
+      return;
+    }
+
+    if (body.length < 1 || body.length > 500) {
+      status.textContent =
+        "Comment must be between 1 and 500 characters.";
+      return;
+    }
+
+    if (!currentUser) {
+      const user = await ensureAnonymousUser();
+
+      if (!user) {
+        status.textContent =
+          "Commenting is temporarily unavailable. Please try again.";
+        return;
+      }
+    }
+
+    submitButton.disabled = true;
+    status.textContent = "Submitting your comment...";
+
+    try {
+      const { error } = await db
+        .from("community_comments")
+        .insert({
+          user_id: currentUser.id,
+          nickname,
+          body,
+          is_approved: false
+        });
+
+      if (error) throw error;
+
+      bodyInput.value = "";
+
+      status.textContent =
+        "Thank you! Your comment has been submitted for review. It will appear after approval.";
+
+    } catch (error) {
+      console.error("Comment submission error:", error);
+
+      status.textContent =
+        "Could not submit your comment. Please try again.";
+
+    } finally {
+      submitButton.disabled = false;
+    }
+  }
+
+  function connectCommunity() {
+    const submitButton = document.getElementById(
+      "comment-submit"
+    );
+
+    const moreButton = document.getElementById(
+      "comments-more"
+    );
+
+    if (submitButton) {
+      submitButton.addEventListener("click", submitComment);
+    }
+
+    if (moreButton) {
+      moreButton.addEventListener("click", () => {
+        loadComments(false);
+      });
+    }
+
+    loadOverallRating();
+    loadComments(true);
   }
 
   // =====================================
@@ -671,7 +1272,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   // =====================================
-  // PDF.JS
+  // LOAD PDF.JS
   // =====================================
 
   function loadPDFLibrary() {
@@ -749,213 +1350,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   // =====================================
-  // RATING SUMMARY DATA
-  // =====================================
-
-  async function loadEpisodeRatingSummaries() {
-    const { data, error } = await db
-      .from("episode_rating_summary")
-      .select("episode_id,average_rating,total_ratings");
-
-    if (error) {
-      console.warn("Episode rating summaries unavailable:", error);
-      return;
-    }
-
-    episodeRatings.clear();
-
-    (data || []).forEach(item => {
-      episodeRatings.set(String(item.episode_id), {
-        average: Number(item.average_rating) || 0,
-        count: Number(item.total_ratings) || 0
-      });
-    });
-  }
-
-  function getEpisodeRating(episode) {
-    return episodeRatings.get(String(episode.id)) || {
-      average: 0,
-      count: 0
-    };
-  }
-
-  function makeEpisodeRatingLabel(episode) {
-    const rating = getEpisodeRating(episode);
-
-    if (!rating.count) {
-      return "☆☆☆☆☆ · No ratings";
-    }
-
-    return `★ ${rating.average.toFixed(1)} · ${rating.count} ratings`;
-  }
-
-  async function refreshEpisodeRatingSummaries() {
-    await loadEpisodeRatingSummaries();
-
-    if (currentView === "episodes" && selectedSaga !== null) {
-      renderEpisodes(
-        selectedSaga,
-        selectedSeason,
-        window.astrionCurrentArc
-      );
-    }
-  }
-
-  // =====================================
-  // OVERALL ANIME RATING
-  // =====================================
-
-  async function loadOverallRating() {
-    const value = document.getElementById("overall-rating-value");
-    const stars = document.getElementById("overall-rating-stars");
-    const count = document.getElementById("overall-rating-count");
-
-    if (!value || !stars || !count) return;
-
-    const { data, error } = await db
-      .from("astrion_rating_summary")
-      .select("*")
-      .maybeSingle();
-
-    if (error) {
-      console.warn("Overall rating error:", error);
-      value.textContent = "Unavailable";
-      stars.textContent = "☆☆☆☆☆";
-      count.textContent = "Ratings could not be loaded.";
-      return;
-    }
-
-    const average = Number(data?.average_rating) || 0;
-    const total = Number(data?.total_ratings) || 0;
-
-    value.textContent = total
-      ? `${average.toFixed(1)} / 5`
-      : "— / 5";
-
-    stars.textContent = total
-      ? "★".repeat(Math.round(average)) +
-        "☆".repeat(5 - Math.round(average))
-      : "☆☆☆☆☆";
-
-    count.textContent =
-      `${total} total ratings across ` +
-      `${Number(data?.rated_episodes) || 0} rated episodes`;
-  }
-
-  // =====================================
-  // AUTOMATIC EPISODE RATING
-  // =====================================
-
-  async function saveEpisodeRating(episode, rating, status, buttons) {
-    if (!currentUser) {
-      status.textContent = "Please wait. Connecting...";
-      return;
-    }
-
-    buttons.forEach(button => {
-      button.disabled = true;
-    });
-
-    status.textContent = "Saving your rating...";
-
-    const { error } = await db.rpc("submit_episode_rating", {
-      p_episode_id: episode.id,
-      p_rating: rating
-    });
-
-    if (error) {
-      console.error("Rating save error:", error);
-      status.textContent =
-        "Could not save your rating. Please try again.";
-
-      buttons.forEach(button => {
-        button.disabled = false;
-      });
-
-      return;
-    }
-
-    status.textContent = "Thank you for rating ASTRION!";
-
-    buttons.forEach((button, index) => {
-      button.classList.toggle("selected", index < rating);
-      button.disabled = false;
-    });
-
-    await loadOverallRating();
-    await loadEpisodeRatingSummaries();
-
-    // Update the current episode's summary after saving.
-    const ratingInfo = getEpisodeRating(episode);
-
-    if (ratingInfo.count) {
-      status.textContent =
-        `Thank you! Current episode average: ` +
-        `${ratingInfo.average.toFixed(1)} / 5`;
-    }
-
-    if (currentView === "episodes" && window.astrionCurrentArc !== undefined) {
-      renderEpisodes(
-        selectedSaga,
-        selectedSeason,
-        window.astrionCurrentArc
-      );
-    }
-  }
-
-  function createRatingPanel(episode) {
-    const panel = document.createElement("section");
-    panel.className = "astrion-completion";
-
-    const title = document.createElement("h2");
-    title.textContent = "YOU REACHED THE END!";
-
-    const message = document.createElement("p");
-    message.textContent =
-      `How would you rate Episode ${episode.episode_number}?`;
-
-    const mascot = document.createElement("img");
-    mascot.className = "astrion-mascots";
-    mascot.src = "astrion-mascots.png";
-    mascot.alt = "ASTRION chibi Sora and Floryn";
-
-    mascot.onerror = () => mascot.remove();
-
-    const starContainer = document.createElement("div");
-    starContainer.className = "astrion-rating-stars";
-
-    const status = document.createElement("p");
-    status.className = "astrion-rating-status";
-    status.setAttribute("aria-live", "polite");
-    status.textContent = "Tap a star to submit your rating automatically.";
-
-    const buttons = [];
-
-    for (let rating = 1; rating <= 5; rating++) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = "★";
-      button.setAttribute("aria-label", `${rating} out of 5 stars`);
-
-      button.addEventListener("click", () => {
-        saveEpisodeRating(
-          episode,
-          rating,
-          status,
-          buttons
-        );
-      });
-
-      buttons.push(button);
-      starContainer.appendChild(button);
-    }
-
-    panel.append(title, message, mascot, starContainer, status);
-
-    return panel;
-  }
-
-  // =====================================
   // OPEN EPISODE
   // =====================================
 
@@ -975,6 +1369,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     saveHistory(episode);
+
     openReader(episode, data.publicUrl);
   }
 
@@ -1029,7 +1424,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     let observer = null;
     let completionObserver = null;
     let closed = false;
-    let completionShown = false;
+    let ratingPromptShown = false;
     let renderQueue = Promise.resolve();
 
     function closeReader() {
@@ -1085,6 +1480,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       async function renderPage(placeholder) {
         if (closed || !placeholder.isConnected) return;
+
         if (placeholder.dataset.loading === "true") return;
 
         placeholder.dataset.loading = "true";
@@ -1179,58 +1575,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       status.remove();
 
       // =====================================
-      // COMPLETION AND RATING PANEL
-      // =====================================
-
-      const completionSentinel = document.createElement("div");
-      completionSentinel.className = "astrion-finish-sentinel";
-
-      const ratingPanel = createRatingPanel(episode);
-      ratingPanel.hidden = true;
-
-      pages.append(completionSentinel, ratingPanel);
-
-      function showCompletion() {
-        if (completionShown || closed) return;
-
-        completionShown = true;
-        ratingPanel.hidden = false;
-
-        ratingPanel.scrollIntoView({
-          behavior: "smooth",
-          block: "center"
-        });
-      }
-
-      if ("IntersectionObserver" in window) {
-        completionObserver = new IntersectionObserver(entries => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) {
-              showCompletion();
-              completionObserver.disconnect();
-            }
-          });
-        }, {
-          root: pages,
-          rootMargin: "0px",
-          threshold: 0.1
-        });
-
-        completionObserver.observe(completionSentinel);
-      } else {
-        // Fallback for browsers without IntersectionObserver.
-        const checkCompletion = () => {
-          const atBottom =
-            pages.scrollTop + pages.clientHeight >=
-            pages.scrollHeight - 20;
-
-          if (atBottom) showCompletion();
-        };
-
-        pages.addEventListener("scroll", checkCompletion);
-      }
-
-      // =====================================
       // PREVIOUS / NEXT NAVIGATION
       // =====================================
 
@@ -1252,12 +1596,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       previousButton.addEventListener("click", () => {
         if (!previousEpisode) return;
+
         closeReader();
         openEpisode(previousEpisode);
       });
 
       nextButton.addEventListener("click", () => {
         if (!nextEpisode) return;
+
         closeReader();
         openEpisode(nextEpisode);
       });
@@ -1271,6 +1617,93 @@ document.addEventListener("DOMContentLoaded", async () => {
       pages.appendChild(navigation);
 
       // =====================================
+      // EPISODE COMPLETION / RATING
+      // =====================================
+
+      const completion = document.createElement("section");
+      completion.className = "astrion-episode-completion";
+
+      completion.style.cssText = `
+        max-width: 850px;
+        margin: 15px auto 35px;
+        padding: 25px 18px;
+        text-align: center;
+        border-top: 1px solid #49385e;
+      `;
+
+      const completionTitle = document.createElement("h2");
+      completionTitle.textContent = "You reached the end! ✨";
+
+      completionTitle.style.cssText = `
+        color: #e8c47a;
+        font-size: 20px;
+        margin-bottom: 10px;
+      `;
+
+      const completionText = document.createElement("p");
+      completionText.textContent =
+        "Enjoyed this episode? Share your rating with the ASTRION community.";
+
+      completionText.style.cssText = `
+        color: #c2b4d4;
+        font-size: 13px;
+        line-height: 1.6;
+        margin-bottom: 18px;
+      `;
+
+      const rateButton = document.createElement("button");
+      rateButton.type = "button";
+      rateButton.textContent = "RATE THIS EPISODE ★";
+      rateButton.style.cssText = `
+        border: 1px solid #a77bd8;
+        border-radius: 10px;
+        padding: 13px 22px;
+        background: #291b40;
+        color: white;
+        font-weight: 800;
+        cursor: pointer;
+      `;
+
+      function showRating() {
+        if (ratingPromptShown || closed) return;
+
+        ratingPromptShown = true;
+        openRatingPopup(episode);
+      }
+
+      rateButton.addEventListener("click", showRating);
+
+      completion.append(
+        completionTitle,
+        completionText,
+        rateButton
+      );
+
+      pages.appendChild(completion);
+
+      // Trigger the rating popup only when the reader reaches
+      // the actual completion section near the end.
+      if ("IntersectionObserver" in window) {
+        completionObserver = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (
+              entry.isIntersecting &&
+              !ratingPromptShown &&
+              !closed
+            ) {
+              showRating();
+            }
+          });
+        }, {
+          root: pages,
+          rootMargin: "0px",
+          threshold: 0.15
+        });
+
+        completionObserver.observe(completion);
+      }
+
+      // =====================================
       // PROGRESSIVE PAGE LOADING
       // =====================================
 
@@ -1280,6 +1713,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (!entry.isIntersecting) return;
 
             const placeholder = entry.target;
+
             observer.unobserve(placeholder);
 
             renderQueue = renderQueue.then(() =>
@@ -1299,6 +1733,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       } else {
         for (const placeholder of placeholders.slice(1)) {
           if (closed) break;
+
           await renderPage(placeholder);
         }
       }
@@ -1393,7 +1828,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   // =====================================
-  // RECENTLY READ
+  // RECENTLY READ SECTION
   // =====================================
 
   function renderRecentlyRead() {
@@ -1441,10 +1876,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       label.textContent =
         `EPISODE ${episode.episode_number} · CONTINUE READING`;
 
-      const rating = document.createElement("span");
-      rating.textContent = makeEpisodeRatingLabel(episode);
-
-      details.append(title, label, rating);
+      details.append(title, label);
       button.append(number, details);
 
       button.addEventListener("click", () => {
@@ -1571,7 +2003,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     currentView = "episodes";
     selectedSaga = saga;
     selectedSeason = season;
-    window.astrionCurrentArc = arc;
 
     library.innerHTML = "";
 
@@ -1607,8 +2038,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       label.textContent = "EPISODE";
 
       const rating = document.createElement("span");
-      rating.className = "episode-rating-small";
-      rating.textContent = makeEpisodeRatingLabel(episode);
+      rating.className = "episode-rating-line";
+      rating.textContent = formatRating(episode);
 
       button.append(number, label, rating);
 
@@ -1643,11 +2074,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     library.innerHTML = "";
     currentView = "search";
 
-    if (!/^\d+$/.test(query)) {
+    if (!/^\\d+$/.test(query)) {
       if (status) {
         status.textContent =
           "Please enter a valid episode number.";
       }
+
       return;
     }
 
@@ -1701,7 +2133,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         `SAGA ${episode.saga_number || 1} · ` +
         `SEASON ${episode.season_number || 1} · ` +
         `ARC ${episode.arc_number} · ` +
-        makeEpisodeRatingLabel(episode);
+        formatRating(episode);
 
       button.append(title, details);
 
@@ -1714,8 +2146,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function connectEpisodeSearch() {
-    const searchInput = document.getElementById("episode-search");
-    const status = document.getElementById("episode-search-status");
+    const searchInput = document.getElementById(
+      "episode-search"
+    );
+
+    const status = document.getElementById(
+      "episode-search-status"
+    );
 
     if (!searchInput || !status) {
       console.warn("ASTRION episode search elements not found.");
@@ -1738,187 +2175,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   // =====================================
-  // COMMUNITY COMMENTS
-  // =====================================
-
-  function formatCommentDate(value) {
-    const date = new Date(value);
-
-    if (Number.isNaN(date.getTime())) return "";
-
-    return date.toLocaleDateString();
-  }
-
-  function displayComment(comment) {
-    const list = document.getElementById(
-      "community-comment-list"
-    );
-
-    if (!list) return;
-
-    const card = document.createElement("article");
-    card.className = "community-comment";
-
-    const nickname = document.createElement("strong");
-    nickname.textContent = comment.nickname || "ASTRION Fan";
-
-    const body = document.createElement("p");
-    body.textContent = comment.body || "";
-
-    const date = document.createElement("time");
-    date.textContent = formatCommentDate(comment.created_at);
-
-    card.append(nickname, body, date);
-    list.appendChild(card);
-  }
-
-  async function loadComments(reset = false) {
-    const list = document.getElementById(
-      "community-comment-list"
-    );
-
-    const moreButton = document.getElementById("comments-more");
-
-    if (!list || !moreButton) return;
-
-    if (reset) {
-      commentOffset = 0;
-      commentsFinished = false;
-      list.innerHTML = "";
-    }
-
-    if (commentsFinished) return;
-
-    moreButton.disabled = true;
-    moreButton.textContent = "LOADING...";
-
-    const start = commentOffset;
-    const end = start + COMMENT_PAGE_SIZE - 1;
-
-    const { data, error } = await db
-      .from("community_comments")
-      .select("id,nickname,body,created_at")
-      .eq("is_approved", true)
-      .order("created_at", { ascending: false })
-      .range(start, end);
-
-    if (error) {
-      console.error("Comments loading error:", error);
-
-      if (commentOffset === 0) {
-        list.textContent = "Could not load comments right now.";
-      }
-
-      moreButton.hidden = true;
-      return;
-    }
-
-    const comments = data || [];
-
-    comments.forEach(displayComment);
-
-    commentOffset += comments.length;
-
-    if (comments.length < COMMENT_PAGE_SIZE) {
-      commentsFinished = true;
-    }
-
-    moreButton.hidden = commentsFinished;
-    moreButton.disabled = false;
-    moreButton.textContent = "SEE MORE";
-
-    if (commentOffset === 0) {
-      list.textContent = "No approved comments yet. Be the first!";
-    }
-  }
-
-  async function submitComment() {
-    const nicknameInput = document.getElementById("comment-nickname");
-    const bodyInput = document.getElementById("comment-body");
-    const submitButton = document.getElementById("comment-submit");
-    const status = document.getElementById("comment-status");
-
-    if (!nicknameInput || !bodyInput || !submitButton || !status) {
-      return;
-    }
-
-    const nickname = nicknameInput.value.trim();
-    const body = bodyInput.value.trim();
-
-    if (nickname.length < 2 || nickname.length > 20) {
-      status.textContent = "Nickname must be 2–20 characters.";
-      return;
-    }
-
-    if (!body || body.length > 500) {
-      status.textContent = "Comment must be 1–500 characters.";
-      return;
-    }
-
-    if (!currentUser) {
-      status.textContent = "Connecting to ASTRION...";
-      return;
-    }
-
-    submitButton.disabled = true;
-    status.textContent = "Submitting your comment...";
-
-    const { error } = await db
-      .from("community_comments")
-      .insert({
-        user_id: currentUser.id,
-        nickname,
-        body,
-        is_approved: false
-      });
-
-    submitButton.disabled = false;
-
-    if (error) {
-      console.error("Comment submission error:", error);
-      status.textContent =
-        "Could not submit your comment. Please try again.";
-      return;
-    }
-
-    bodyInput.value = "";
-    status.textContent =
-      "Thank you! Your comment is waiting for approval.";
-
-  }
-
-  function connectCommunity() {
-    const submitButton = document.getElementById("comment-submit");
-    const moreButton = document.getElementById("comments-more");
-
-    if (submitButton) {
-      submitButton.addEventListener("click", submitComment);
-    }
-
-    if (moreButton) {
-      moreButton.addEventListener("click", () => {
-        loadComments(false);
-      });
-    }
-
-    loadComments(true);
-    loadOverallRating();
-  }
-
-  // =====================================
   // LOAD PUBLISHED EPISODES
   // =====================================
 
   try {
-    await ensureAnonymousUser();
-
-    await Promise.all([
-      loadEpisodeRatingSummaries(),
-      loadOverallRating()
-    ]);
-
-    connectCommunity();
-
     const { data, error } = await db
       .from("episodes")
       .select("*")
@@ -1929,6 +2189,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     episodes = data || [];
 
+    connectCommunity();
+
     if (episodes.length === 0) {
       library.innerHTML = `
         <div class="library-empty">
@@ -1937,17 +2199,18 @@ document.addEventListener("DOMContentLoaded", async () => {
         </div>
       `;
 
-      connectEpisodeSearch();
       return;
     }
+
+    await loadEpisodeRatings();
 
     connectEpisodeSearch();
     renderSagas();
 
   } catch (error) {
-    console.error("ASTRION initialization error:", error);
+    console.error("ASTRION episode loading error:", error);
 
     library.textContent =
-      "ASTRION ERROR: " + (error.message || String(error));
+      "EPISODE ERROR: " + (error.message || String(error));
   }
 });
