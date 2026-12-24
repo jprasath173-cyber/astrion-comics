@@ -133,12 +133,68 @@
       <div class="folder-footer">OPEN ANIME FOLDER →</div>
     </button>
 
+    
+    <!-- ASTRION COMMUNITY -->
+    <section class="home-studio astrion-community">
+
+      <p class="eyebrow">THE ASTRION COMMUNITY</p>
+      <h2>OUR UNIVERSE, YOUR VOICE</h2>
+      <p>Share your experience and rate the adventures.</p>
+
+      <!-- OVERALL ANIME RATING -->
+      <div class="community-rating">
+        <p class="eyebrow">OVERALL ASTRION RATING</p>
+        <div id="overall-rating-value">— / 5</div>
+        <div id="overall-rating-stars">☆☆☆☆☆</div>
+        <p id="overall-rating-count">Loading ratings...</p>
+      </div>
+
+      <!-- COMMUNITY COMMENTS -->
+      <div class="community-comments">
+        <p class="eyebrow">FAN COMMUNITY</p>
+        <h2>COMMUNITY COMMENTS</h2>
+        <p>What do you think about ASTRION?</p>
+
+        <div class="comment-form">
+          <input
+            id="comment-nickname"
+            type="text"
+            maxlength="20"
+            placeholder="Your nickname"
+            autocomplete="nickname"
+          >
+
+          <textarea
+            id="comment-body"
+            maxlength="500"
+            rows="4"
+            placeholder="Write your comment..."
+          ></textarea>
+
+          <button id="comment-submit" type="button">
+            POST COMMENT
+          </button>
+
+          <p id="comment-status" aria-live="polite"></p>
+        </div>
+
+        <div id="community-comment-list">
+          <p>Loading community comments...</p>
+        </div>
+
+        <button id="comments-more" type="button" hidden>
+          SEE MORE
+        </button>
+      </div>
+
+    </section>
+
+    <!-- STUDIO INFORMATION -->
     <section class="home-studio">
       <p class="eyebrow">THE CREATIVE HOUSE</p>
       <h2>ASTRION STUDIOS</h2>
       <p>Original stories. Infinite imagination.</p>
     </section>
-  </section>
 
   <!-- ANIME PAGE -->
   <section id="anime-screen" hidden>
