@@ -644,3 +644,84 @@ a {
     gap: 0;
   }
 }
+
+/* ASTRION PROFILE AND CAST FIX */
+
+/* Keep cast cards dark */
+.cast-card {
+  background: #171225 !important;
+  color: #f5f1ff !important;
+  border: 1px solid rgba(181, 140, 255, 0.25) !important;
+}
+
+.cast-card strong {
+  color: #f5f1ff !important;
+}
+
+.cast-card span {
+  color: #e8c47a !important;
+}
+
+.cast-card:hover {
+  background: #261a38 !important;
+}
+
+/* Small portrait on left, details on right */
+.profile-card {
+  display: grid !important;
+  grid-template-columns: 120px minmax(0, 1fr) !important;
+  gap: 22px !important;
+  align-items: center !important;
+  background: #151020 !important;
+  padding: 20px !important;
+}
+
+.profile-image-wrap {
+  width: 120px !important;
+  height: 150px !important;
+  min-height: 150px !important;
+  max-height: 150px !important;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.profile-image-wrap img {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  object-fit: cover !important;
+}
+
+.profile-information {
+  min-width: 0;
+  padding: 5px !important;
+}
+
+/* Mobile layout */
+@media (max-width: 650px) {
+  .profile-card {
+    grid-template-columns: 95px minmax(0, 1fr) !important;
+    gap: 13px !important;
+    padding: 12px !important;
+  }
+
+  .profile-image-wrap {
+    width: 95px !important;
+    height: 125px !important;
+    min-height: 125px !important;
+    max-height: 125px !important;
+  }
+
+  .profile-information h2 {
+    font-size: 20px !important;
+  }
+
+  .profile-information {
+    padding: 4px !important;
+  }
+
+  .profile-divider {
+    margin: 12px 0 !important;
+  }
+}
