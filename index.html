@@ -4,76 +4,159 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090711">
-  <title>ASTRION STUDIOS | Comic Universe</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <title>ASTRION STUDIOS | Anime Universe</title>
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
 <header class="topbar">
-  <a class="logo" href="#">ASTRION <span>STUDIOS</span></a>
-  <span class="tag">THE COMIC UNIVERSE</span>
+  <a class="logo" href="#" onclick="showHome()">ASTRION <span>STUDIOS</span></a>
+  <span class="tag">ANIME UNIVERSE</span>
 </header>
 
 <main>
-  <section class="hero">
 
-    <div class="hero-art">
-      <div class="hero-title">
+  <!-- HOME SCREEN -->
+  <section id="home-screen" class="home-screen">
+    <p class="eyebrow">WELCOME TO ASTRION STUDIOS</p>
+    <h1 class="home-title">ENTER A NEW<br>UNIVERSE.</h1>
+    <p class="home-description">
+      Discover heroes, mysteries, friendships, unforgettable battles
+      and stories that connect countless destinies.
+    </p>
+
+    <button class="astrion-folder" onclick="showAnime()">
+      <div class="folder-top">✦ ORIGINAL ANIME SERIES</div>
+      <div class="folder-art">
+        <img src="astrion-hero.png" alt="ASTRION anime cover">
+        <div class="folder-overlay">
+          <span>ASTRION STUDIOS PRESENTS</span>
+          <strong>ASTRION</strong>
+          <small>THE UNIVERSE BEYOND IMAGINATION</small>
+        </div>
+      </div>
+      <div class="folder-info">
+        <div>
+          <h2>ASTRION</h2>
+          <p>Original Anime & Comic Universe</p>
+        </div>
+        <span class="folder-arrow">↗</span>
+      </div>
+      <div class="folder-footer">OPEN ANIME FOLDER →</div>
+    </button>
+
+    <section class="home-studio">
+      <p class="eyebrow">THE CREATIVE HOUSE</p>
+      <h2>ASTRION STUDIOS</h2>
+      <p>Original stories. Infinite imagination.</p>
+    </section>
+  </section>
+
+  <!-- ANIME INFORMATION SCREEN -->
+  <section id="anime-screen" hidden>
+
+    <button class="library-back" onclick="showHome()">← BACK TO HOME</button>
+
+    <div class="anime-banner">
+      <img src="astrion-hero.png" alt="ASTRION permanent cover artwork">
+      <div class="banner-title">
+        <p>AN ORIGINAL ANIME UNIVERSE</p>
         <h1>ASTRION</h1>
-        <p>A UNIVERSE BEYOND IMAGINATION</p>
+        <span>EVERY LEGEND HAS A BEGINNING</span>
       </div>
     </div>
 
-    <div class="hero-content">
-      <p class="eyebrow">WELCOME TO THE UNIVERSE</p>
-      <h2>EVERY LEGEND<br>HAS A BEGINNING.</h2>
-      <p>Discover original stories, unforgettable heroes and extraordinary battles.</p>
-      <a class="primary-btn" href="#episodes">EXPLORE COMICS ↗</a>
-    </div>
+    <section class="info-section">
+      <p class="eyebrow">THE STORY</p>
+      <h2>A UNIVERSE OF COUNTLESS DESTINIES</h2>
+      <p>
+        ASTRION is an original fantasy anime and comic universe
+        following extraordinary heroes, powerful mysteries,
+        friendships, rivalries and relationships across the galaxy.
+        As new threats emerge, every character faces choices that
+        can change the fate of their world.
+      </p>
+    </section>
 
-  </section>
-
-  <section class="section" id="episodes">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow">THE STORY CONTINUES</p>
-        <h2>LATEST EPISODES</h2>
+    <section class="info-section">
+      <p class="eyebrow">SERIES INFORMATION</p>
+      <div class="info-grid">
+        <div><span>CREATOR</span><strong>Jeevan Prasath</strong></div>
+        <div><span>STUDIO</span><strong>ASTRION STUDIOS</strong></div>
+        <div><span>FORMAT</span><strong>Anime / Comic</strong></div>
+        <div><span>PLANNED EPISODES</span><strong>620</strong></div>
+        <div><span>PLANNED ARCS</span><strong>40–50</strong></div>
+        <div><span>GENRES</span><strong>Fantasy, Action, Adventure, Romance, Drama, Comedy, Mystery</strong></div>
       </div>
-      <span class="count">ORIGINAL SERIES</span>
-    </div>
+    </section>
 
-    <div id="episode-list" class="episode-list">
-      <div class="empty-state">
-        <span>✦</span>
-        <h3>Something legendary is coming.</h3>
-        <p>Our first ASTRION episodes are being prepared.</p>
+    <section class="info-section">
+      <p class="eyebrow">MEET THE CAST</p>
+      <h2>THE CHARACTERS</h2>
+      <div class="cast-grid">
+        <div><strong>Sora</strong><span>Jeevan</span></div>
+        <div><strong>Floryn</strong><span>Shreya</span></div>
+        <div><strong>Ling</strong><span>San</span></div>
+        <div><strong>Wanwan</strong><span>Rithink Roshan</span></div>
+        <div><strong>Lapu-Lapu</strong><span>Sanjay</span></div>
+        <div><strong>Julian</strong><span>Vasee</span></div>
+        <div><strong>Leo</strong><span>Preetham</span></div>
+        <div><strong>Ami</strong><span>Preetham Danger</span></div>
+        <div><strong>Patrick</strong><span>Bawa</span></div>
+        <div><strong>MT</strong><span>Madhan</span></div>
+        <div><strong>Abi</strong><span>Abi</span></div>
+        <div><strong>Smug</strong><span>Sachin</span></div>
+        <div><strong>Hari</strong><span>Hari</span></div>
       </div>
-    </div>
+      <p class="cast-note">Featuring additional characters throughout the ASTRION universe.</p>
+      <p class="cast-note">Names below each character are cast credits.</p>
+    </section>
+
+    <!-- EXISTING SUPABASE EPISODE SYSTEM -->
+    <section class="info-section" id="episodes">
+      <p class="eyebrow">THE ADVENTURE CONTINUES</p>
+      <h2>EPISODE LIBRARY</h2>
+      <p>Choose your saga, season, arc and episode.</p>
+      <div id="episode-list">
+        <p>Loading ASTRION library...</p>
+      </div>
+    </section>
+
+    <section class="info-section">
+      <p class="eyebrow">THE CREATIVE HOUSE</p>
+      <h2>ASTRION STUDIOS</h2>
+      <p>Created by Jeevan Prasath.</p>
+      <p class="copyright">© 2026 ASTRION STUDIOS</p>
+    </section>
+
   </section>
 
-  <section class="universe" id="universe">
-    <p class="eyebrow">EXPLORE THE WORLD</p>
-    <h2>ONE UNIVERSE.<br>COUNTLESS DESTINIES.</h2>
-    <p>Meet the heroes, discover the sagas and uncover the secrets of ASTRION.</p>
-  </section>
-
-  <section class="section studio" id="studio">
-    <p class="eyebrow">THE CREATIVE HOUSE</p>
-    <h2>ASTRION STUDIOS</h2>
-    <p>Original stories. Infinite imagination.</p>
-    <p class="copyright">© 2026 ASTRION STUDIOS</p>
-  </section>
 </main>
 
 <nav class="bottom-nav">
-  <a href="#">⌂<span>Home</span></a>
-  <a href="#episodes">▤<span>Episodes</span></a>
-  <a href="#universe">✧<span>Universe</span></a>
-  <a href="#studio">◇<span>Studio</span></a>
+  <a href="#" onclick="showHome()">⌂<span>Home</span></a>
+  <a href="#" onclick="showAnime(); setTimeout(() => document.getElementById('episodes').scrollIntoView(), 100)">▤<span>Episodes</span></a>
+  <a href="#" onclick="showAnime(); setTimeout(() => document.querySelector('.cast-grid').scrollIntoView(), 100)">✧<span>Characters</span></a>
+  <a href="#" onclick="showAnime(); setTimeout(() => document.querySelector('.info-grid').scrollIntoView(), 100)">◇<span>About</span></a>
 </nav>
+
+<script>
+function showHome() {
+  document.getElementById("home-screen").hidden = false;
+  document.getElementById("anime-screen").hidden = true;
+  window.scrollTo(0, 0);
+}
+
+function showAnime() {
+  document.getElementById("home-screen").hidden = true;
+  document.getElementById("anime-screen").hidden = false;
+  window.scrollTo(0, 0);
+}
+</script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="app.js?v=6"></script>
+
 </body>
 </html>
