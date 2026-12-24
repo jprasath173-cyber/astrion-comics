@@ -559,15 +559,21 @@ document.addEventListener("DOMContentLoaded", async () => {
       margin-top: 8px;
     }
 
-    .community-comment-form {
+    /* Support both form class names used by the website. */
+
+    .community-comment-form,
+    .comment-form {
       margin-top: 22px;
       display: grid;
       gap: 11px;
     }
 
     .community-comment-form input,
-    .community-comment-form textarea {
+    .community-comment-form textarea,
+    .comment-form input,
+    .comment-form textarea {
       width: 100%;
+      box-sizing: border-box;
       border: 1px solid #70528f;
       border-radius: 10px;
       padding: 13px;
@@ -578,17 +584,21 @@ document.addEventListener("DOMContentLoaded", async () => {
       outline: none;
     }
 
-    .community-comment-form textarea {
+    .community-comment-form textarea,
+    .comment-form textarea {
       min-height: 105px;
       resize: vertical;
     }
 
     .community-comment-form input:focus,
-    .community-comment-form textarea:focus {
+    .community-comment-form textarea:focus,
+    .comment-form input:focus,
+    .comment-form textarea:focus {
       border-color: #c9a5ff;
     }
 
     .community-comment-form button,
+    .comment-form button,
     .community-see-more {
       border: 1px solid #8963b8;
       border-radius: 10px;
@@ -600,6 +610,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     .community-comment-form button:disabled,
+    .comment-form button:disabled,
     .community-see-more:disabled {
       opacity: .55;
       cursor: wait;
@@ -1081,7 +1092,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const empty = document.createElement("p");
         empty.className = "community-no-comments";
         empty.textContent =
-          "No approved comments yet. Be the first to share your thoughts!";
+          "No comments yet. Be the first to share your thoughts!";
 
         list.appendChild(empty);
       }
@@ -1175,7 +1186,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           user_id: currentUser.id,
           nickname,
           body,
-          is_approved: false
+          is_approved: true
         });
 
       if (error) throw error;
@@ -1183,7 +1194,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       bodyInput.value = "";
 
       status.textContent =
-        "Thank you! Your comment has been submitted for review. It will appear after approval.";
+        "Your comment has been published! Thank you for supporting ASTRION! ✨";
+
+      await loadComments(true);
 
     } catch (error) {
       console.error("Comment submission error:", error);
@@ -2074,7 +2087,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     library.innerHTML = "";
     currentView = "search";
 
-    if (!/^\\d+$/.test(query)) {
+    if (!/^\d+$/.test(query)) {
       if (status) {
         status.textContent =
           "Please enter a valid episode number.";
