@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -129,7 +130,7 @@
       font-size: 12px;
     }
 
-    /* COLLAPSIBLE EPISODE LIBRARY */
+    /* EPISODE LIBRARY */
 
     .episode-library {
       padding: 0;
@@ -220,6 +221,47 @@
       margin-top: 12px;
     }
 
+    /* COMMUNITY COMMENTS */
+
+    .admin-comment {
+      background: #0d0a16;
+      border: 1px solid #49385e;
+      border-radius: 12px;
+      padding: 15px;
+      margin-top: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .admin-comment strong {
+      color: #d3b4ff;
+      font-size: 15px;
+    }
+
+    .admin-comment p {
+      color: #f5efff;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin-bottom: 8px;
+    }
+
+    .admin-comment small {
+      color: #9b8baa;
+      font-size: 11px;
+    }
+
+    .delete-comment {
+      background: #8f304b;
+      margin-top: 10px;
+    }
+
+    .delete-comment:hover {
+      background: #b33b5b;
+    }
+
+    #communityAdminMessage {
+      overflow-wrap: anywhere;
+    }
+
     [hidden] {
       display: none !important;
     }
@@ -249,6 +291,7 @@
 </head>
 
 <body>
+
   <main class="container">
 
     <header>
@@ -257,10 +300,13 @@
     </header>
 
     <!-- LOGIN -->
+
     <section id="login" class="card">
+
       <h2>Admin Login</h2>
 
       <label for="email">Email</label>
+
       <input
         id="email"
         type="email"
@@ -268,29 +314,43 @@
       >
 
       <label for="password">Password</label>
+
       <input
         id="password"
         type="password"
         placeholder="Password"
       >
 
-      <button id="loginButton">LOGIN</button>
+      <button id="loginButton">
+        LOGIN
+      </button>
+
     </section>
 
+
     <!-- ADMIN DASHBOARD -->
+
     <section id="dashboard" hidden>
 
       <!-- DASHBOARD HEADER -->
+
       <div class="card">
+
         <h2>Welcome, Admin</h2>
-        <p>Manage your ASTRION comic episodes.</p>
+
+        <p>Manage your ASTRION comic episodes and community.</p>
+
         <button id="logoutButton" class="secondary">
           LOG OUT
         </button>
+
       </div>
 
-      <!-- UPLOAD -->
+
+      <!-- EPISODE UPLOAD -->
+
       <div class="card">
+
         <h2>Upload New Episode</h2>
 
         <p>
@@ -299,6 +359,7 @@
         </p>
 
         <label for="pdfFile">Episode PDF</label>
+
         <input
           id="pdfFile"
           type="file"
@@ -306,6 +367,7 @@
         >
 
         <label for="episodeNumber">Episode Number</label>
+
         <input
           id="episodeNumber"
           type="number"
@@ -314,6 +376,7 @@
         >
 
         <label for="episodeTitle">Episode Title</label>
+
         <input
           id="episodeTitle"
           type="text"
@@ -321,6 +384,7 @@
         >
 
         <label for="sagaNumber">Saga Number</label>
+
         <input
           id="sagaNumber"
           type="number"
@@ -329,6 +393,7 @@
         >
 
         <label for="arcNumber">Arc Number</label>
+
         <input
           id="arcNumber"
           type="number"
@@ -337,6 +402,7 @@
         >
 
         <label>Cover Preview</label>
+
         <img
           id="coverPreview"
           alt="Episode cover preview"
@@ -346,21 +412,33 @@
           PUBLISH EPISODE
         </button>
 
-        <p id="message">Choose a PDF to begin.</p>
+        <p id="message">
+          Choose a PDF to begin.
+        </p>
+
       </div>
 
-      <!-- COLLAPSIBLE EPISODE LIBRARY -->
+
+      <!-- EPISODE LIBRARY -->
+
       <details class="card episode-library">
 
         <summary class="library-header">
+
           <div>
-            <h2 class="library-heading">Episode Library</h2>
+
+            <h2 class="library-heading">
+              Episode Library
+            </h2>
+
             <p class="library-subtitle">
               Open to manage your episodes
             </p>
+
           </div>
 
           <div class="library-icon">+</div>
+
         </summary>
 
         <div class="library-content">
@@ -374,9 +452,11 @@
           >
 
           <div class="episode-scroll">
+
             <div id="episodeList">
               Loading episodes...
             </div>
+
           </div>
 
           <button
@@ -387,53 +467,86 @@
           </button>
 
         </div>
+
       </details>
+
+
+      <!-- COMMUNITY COMMENT MANAGEMENT -->
+
+      <section class="card" id="communityAdmin">
+
+        <h2>Community Comments</h2>
+
+        <p>
+          View comments posted by ASTRION readers.
+          Only the admin can delete comments.
+        </p>
+
+        <p
+          id="communityAdminMessage"
+          class="muted"
+          aria-live="polite"
+        >
+          Loading comments...
+        </p>
+
+        <div id="adminCommentList">
+          Loading comments...
+        </div>
+
+        <button
+          type="button"
+          class="secondary"
+          id="refreshCommentsButton"
+        >
+          REFRESH COMMENTS
+        </button>
+
+      </section>
 
     </section>
 
-    <p class="muted">ASTRION STUDIOS © 2026</p>
+
+    <p class="muted">
+      ASTRION STUDIOS © 2026
+    </p>
 
   </main>
 
-  <script src="admin.js?v=11"></script>
+
+  <script src="admin.js?v=12"></script>
 
   <script>
     document.addEventListener("DOMContentLoaded", function () {
+
       const search = document.getElementById("episodeSearch");
       const list = document.getElementById("episodeList");
 
       if (!search || !list) return;
 
-      search.addEventListener("input", function () {
+      function filterEpisodes() {
+
         const query = search.value.trim().toLowerCase();
-
-        const episodes = list.querySelectorAll(".episode");
-
-        episodes.forEach(function (episode) {
-          const matches = episode.textContent
-            .toLowerCase()
-            .includes(query);
-
-          episode.hidden = !matches;
-        });
-      });
-
-      const observer = new MutationObserver(function () {
-        const query = search.value.trim().toLowerCase();
-
-        if (!query) return;
 
         list.querySelectorAll(".episode").forEach(function (episode) {
+
           episode.hidden = !episode.textContent
             .toLowerCase()
             .includes(query);
+
         });
-      });
+
+      }
+
+      search.addEventListener("input", filterEpisodes);
+
+      const observer = new MutationObserver(filterEpisodes);
 
       observer.observe(list, {
         childList: true,
         subtree: true
       });
+
     });
   </script>
 
