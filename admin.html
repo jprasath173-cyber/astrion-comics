@@ -71,7 +71,7 @@
       color: #d6c5ed;
     }
 
-    input, select {
+    input {
       width: 100%;
       padding: 14px;
       background: #0d0a16;
@@ -126,15 +126,6 @@
       border-bottom: 1px solid #38284f;
     }
 
-    .episode:last-child {
-      border-bottom: 0;
-    }
-
-    .episode strong {
-      display: block;
-      margin-bottom: 6px;
-    }
-
     .muted {
       color: #9b8baa;
       font-size: 12px;
@@ -154,6 +145,7 @@
       <div class="subtitle">STUDIOS • ADMIN CONTROL CENTER</div>
     </header>
 
+    <!-- LOGIN -->
     <section id="login" class="card">
       <h2>Admin Login</h2>
 
@@ -163,20 +155,22 @@
       <label for="password">Password</label>
       <input id="password" type="password" placeholder="Password">
 
-      <button id="loginButton" onclick="login()">LOGIN</button>
+      <button id="loginButton">LOGIN</button>
     </section>
 
+    <!-- ADMIN DASHBOARD -->
     <section id="dashboard" hidden>
 
       <div class="card">
         <h2>Welcome, Admin</h2>
         <p>Manage your ASTRION comic episodes.</p>
-        <button class="secondary" onclick="logout()">LOG OUT</button>
+        <button id="logoutButton" class="secondary">LOG OUT</button>
       </div>
 
+      <!-- UPLOAD -->
       <div class="card">
         <h2>Upload New Episode</h2>
-        <p>Select your comic PDF. Its first page will become the episode cover.</p>
+        <p>Select your comic PDF. Its first page will become the episode cover when preview extraction works.</p>
 
         <label for="pdfFile">Episode PDF</label>
         <input id="pdfFile" type="file" accept="application/pdf,.pdf">
@@ -196,17 +190,16 @@
         <label>Cover Preview</label>
         <img id="coverPreview" alt="Episode cover preview">
 
-        <button id="publishButton" onclick="publishEpisode()">
-          PUBLISH EPISODE
-        </button>
+        <button id="publishButton">PUBLISH EPISODE</button>
 
         <p id="message">Choose a PDF to begin.</p>
       </div>
 
+      <!-- EPISODE LIBRARY -->
       <div class="card">
         <h2>Episode Library</h2>
         <div id="episodeList">Loading episodes...</div>
-        <button class="secondary" onclick="loadEpisodes()">
+        <button class="secondary" id="refreshButton">
           REFRESH LIBRARY
         </button>
       </div>
@@ -214,6 +207,7 @@
     </section>
 
     <p class="muted">ASTRION STUDIOS © 2026</p>
+
   </main>
 
   <script src="admin.js"></script>
