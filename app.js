@@ -18,18 +18,16 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const HISTORY_KEY = "astrion_recently_read";
   const MAX_RECENT = 5;
-  const DASHBOARD_PAGE_SIZE = 30;
 
   let currentUser = null;
   let episodes = [];
   let currentView = "sagas";
   let selectedSaga = null;
   let selectedSeason = null;
+  let dashboardRefreshStarted = false;
+  let selectedChartEpisode = null;
 
   const ratingSummaries = new Map();
-
-  let dashboardPage = 1;
-  let dashboardRefreshStarted = false;
 
   episodeList.textContent = "Loading ASTRION library...";
 
@@ -158,8 +156,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       padding: 25px 10px;
     }
 
-    /* EPISODE SEARCH */
-
     .astrion-search {
       margin: 18px 0 22px;
     }
@@ -201,10 +197,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       border: 1px solid #70528f;
       border-radius: 12px;
       cursor: pointer;
-    }
-
-    .episode-search-result:active {
-      transform: scale(.98);
     }
 
     .episode-search-result strong {
@@ -268,7 +260,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       margin-top: 5px;
     }
 
-    /* READER */
+    /* COMIC READER */
 
     .astrion-reader {
       position: fixed;
@@ -472,7 +464,57 @@ document.addEventListener("DOMContentLoaded", async () => {
       cursor: wait;
     }
 
-    /* PUBLIC RATING DASHBOARD */
+    /* RATING GRAPH */
+
+    .rating-chart-scroll {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      border: 1px solid rgba(181,140,255,.2);
+      border-radius: 13px;
+      background: rgba(12,9,23,.7);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    #rating-chart-canvas {
+      display: block;
+      max-width: none;
+      height: 300px;
+      cursor: crosshair;
+      touch-action: pan-x pan-y;
+    }
+
+    .rating-chart-hint {
+      color: #a998bc;
+      font-size: 11px;
+      margin: 9px 2px 16px;
+    }
+
+    .rating-chart-detail {
+      margin: 15px 0 22px;
+      padding: 17px;
+      border: 1px solid #70528f;
+      border-radius: 13px;
+      background: rgba(25,17,42,.8);
+    }
+
+    .rating-chart-detail h3 {
+      color: #e0ccff;
+      font-size: 15px;
+      margin: 0 0 9px;
+    }
+
+    .rating-chart-detail p {
+      color: #c2b4d4;
+      font-size: 12px;
+      margin: 6px 0;
+    }
+
+    .rating-chart-score {
+      color: #f1c75c !important;
+      font-size: 22px !important;
+      font-weight: 800;
+    }
 
     .rating-dashboard-row {
       display: grid;
@@ -483,13 +525,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       border-bottom: 1px solid rgba(181,140,255,.18);
       color: #e2d9ee;
       font-size: 12px;
-    }
-
-    .rating-dashboard-row:first-child {
-      color: #e8c47a;
-      font-weight: 800;
-      background: rgba(44,29,65,.7);
-      border-radius: 9px 9px 0 0;
     }
 
     .rating-dashboard-row > span {
@@ -544,11 +579,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       cursor: not-allowed;
     }
 
-    #rating-dashboard-page {
-      color: #c9a5ff;
-      font-size: 12px;
-    }
-
+    #rating-dashboard-page,
     #rating-dashboard-count,
     #rating-dashboard-status {
       color: #b9a9ca;
@@ -567,6 +598,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       .rating-dashboard-controls {
         grid-template-columns: 1fr;
+      }
+
+      #rating-chart-canvas {
+        height: 260px;
       }
     }
 
@@ -604,7 +639,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (error) throw error;
 
       currentUser = data.user || data.session?.user || null;
-
       return currentUser;
 
     } catch (error) {
@@ -755,7 +789,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   // =====================================
-  // PUBLIC RATING DASHBOARD
+  // RATING GRAPH FILTERS
   // =====================================
 
   function getDashboardEpisodes() {
@@ -767,7 +801,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       "rating-dashboard-saga"
     )?.value || "all";
 
-    return episodes
+    return [...episodes]
       .filter(ep => {
         const sagaNumber = Number(ep.saga_number) || 1;
 
@@ -791,44 +825,458 @@ document.addEventListener("DOMContentLoaded", async () => {
       );
   }
 
-  function renderRatingDashboard() {
+  // =====================================
+  // GRAPH DETAILS
+  // =====================================
+
+  function showChartEpisode(episode) {
+    if (!episode) return;
+
+    selectedChartEpisode = episode;
+
+    const title = document.getElementById(
+      "rating-chart-episode-title"
+    );
+
+    const score = document.getElementById(
+      "rating-chart-episode-score"
+    );
+
+    const votes = document.getElementById(
+      "rating-chart-episode-votes"
+    );
+
+    const summary = getRatingSummary(episode);
+    const count = Number(summary.total_ratings) || 0;
+    const average = Number(summary.average_rating);
+
+    if (title) {
+      title.textContent =
+        `EP ${episode.episode_number} — ${episode.title || "Untitled"}`;
+    }
+
+    if (score) {
+      score.textContent =
+        count && Number.isFinite(average)
+          ? `${average.toFixed(2)} / 5`
+          : "Not rated";
+    }
+
+    if (votes) {
+      votes.textContent =
+        `${count} vote${count === 1 ? "" : "s"} · Saga ${Number(episode.saga_number) || 1} · Arc ${episode.arc_number ?? "—"}`;
+    }
+  }
+
+  // =====================================
+  // DRAW EPISODE RATING GRAPH
+  // =====================================
+
+  function drawRatingGraph(rows) {
+    const canvas = document.getElementById(
+      "rating-chart-canvas"
+    );
+
+    if (!canvas) return;
+
+    const context = canvas.getContext("2d");
+    if (!context) return;
+
+    const scroll = canvas.parentElement;
+
+    const width = Math.max(
+      850,
+      rows.length * 27 + 100
+    );
+
+    const height = window.innerWidth <= 600 ? 260 : 300;
+
+    const pixelRatio = Math.min(
+      window.devicePixelRatio || 1,
+      2
+    );
+
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+
+    canvas.width = Math.floor(width * pixelRatio);
+    canvas.height = Math.floor(height * pixelRatio);
+
+    context.setTransform(
+      pixelRatio, 0, 0,
+      pixelRatio, 0, 0
+    );
+
+    context.clearRect(0, 0, width, height);
+
+    const left = 48;
+    const right = 25;
+    const top = 24;
+    const bottom = 65;
+
+    const graphWidth = width - left - right;
+    const graphHeight = height - top - bottom;
+
+    const xPosition = index =>
+      rows.length <= 1
+        ? left + graphWidth / 2
+        : left + (index / (rows.length - 1)) * graphWidth;
+
+    const yPosition = rating =>
+      top + graphHeight - (rating / 5) * graphHeight;
+
+    // Background
+
+    context.fillStyle = "#0c0917";
+    context.fillRect(0, 0, width, height);
+
+    // Horizontal rating lines
+
+    context.font = "11px Arial";
+    context.textAlign = "right";
+    context.textBaseline = "middle";
+
+    for (let rating = 0; rating <= 5; rating++) {
+      const y = yPosition(rating);
+
+      context.strokeStyle = "rgba(190,160,230,.16)";
+      context.lineWidth = 1;
+      context.beginPath();
+      context.moveTo(left, y);
+      context.lineTo(width - right, y);
+      context.stroke();
+
+      context.fillStyle = "#b9a9ca";
+      context.fillText(rating.toFixed(0), left - 12, y);
+    }
+
+    // Saga divisions
+
+    let previousSaga = null;
+    const sagaCenters = new Map();
+
+    rows.forEach((episode, index) => {
+      const saga = Number(episode.saga_number) || 1;
+
+      if (!sagaCenters.has(saga)) {
+        sagaCenters.set(saga, {
+          first: index,
+          last: index
+        });
+      } else {
+        sagaCenters.get(saga).last = index;
+      }
+
+      if (previousSaga !== null && saga !== previousSaga) {
+        const x = xPosition(index) - graphWidth / Math.max(rows.length, 1) / 2;
+
+        context.strokeStyle = "rgba(201,165,255,.55)";
+        context.setLineDash([4, 5]);
+        context.beginPath();
+        context.moveTo(x, top);
+        context.lineTo(x, top + graphHeight + 22);
+        context.stroke();
+        context.setLineDash([]);
+      }
+
+      previousSaga = saga;
+    });
+
+    // Saga labels
+
+    context.textAlign = "center";
+    context.textBaseline = "top";
+    context.font = "bold 10px Arial";
+    context.fillStyle = "#c9a5ff";
+
+    sagaCenters.forEach((range, saga) => {
+      const center = (xPosition(range.first) + xPosition(range.last)) / 2;
+
+      context.fillText(
+        `SAGA ${String(saga).padStart(2, "0")}`,
+        center,
+        height - 33
+      );
+    });
+
+    // Episode axis labels
+
+    context.fillStyle = "#9f91b2";
+    context.font = "9px Arial";
+
+    const labelEvery = Math.max(
+      1,
+      Math.ceil(rows.length / 35)
+    );
+
+    rows.forEach((episode, index) => {
+      if (
+        index % labelEvery !== 0 &&
+        index !== rows.length - 1
+      ) return;
+
+      context.fillText(
+        String(episode.episode_number),
+        xPosition(index),
+        height - 17
+      );
+    });
+
+    // Rating line and points.
+    // Unrated episodes are deliberately not plotted.
+
+    const ratedPoints = [];
+
+    rows.forEach((episode, index) => {
+      const summary = getRatingSummary(episode);
+      const count = Number(summary.total_ratings) || 0;
+      const average = Number(summary.average_rating);
+
+      if (
+        !count ||
+        !Number.isFinite(average) ||
+        average < 0 ||
+        average > 5
+      ) return;
+
+      ratedPoints.push({
+        episode,
+        index,
+        x: xPosition(index),
+        y: yPosition(average),
+        average,
+        count
+      });
+    });
+
+    // Connect only actual rated episodes
+
+    if (ratedPoints.length > 1) {
+      context.beginPath();
+
+      ratedPoints.forEach((point, index) => {
+        if (index === 0) {
+          context.moveTo(point.x, point.y);
+        } else {
+          context.lineTo(point.x, point.y);
+        }
+      });
+
+      context.strokeStyle = "#b78aff";
+      context.lineWidth = 2;
+      context.shadowColor = "rgba(183,138,255,.5)";
+      context.shadowBlur = 7;
+      context.stroke();
+      context.shadowBlur = 0;
+    }
+
+    // Points
+
+    ratedPoints.forEach(point => {
+      const isSelected =
+        selectedChartEpisode &&
+        String(selectedChartEpisode.id) ===
+        String(point.episode.id);
+
+      context.beginPath();
+      context.arc(
+        point.x,
+        point.y,
+        isSelected ? 6 : 4,
+        0,
+        Math.PI * 2
+      );
+
+      context.fillStyle = isSelected
+        ? "#ffffff"
+        : "#e8c47a";
+
+      context.fill();
+
+      context.strokeStyle = "#b78aff";
+      context.lineWidth = 1.5;
+      context.stroke();
+    });
+
+    if (ratedPoints.length === 0) {
+      context.fillStyle = "#b9a9ca";
+      context.font = "14px Arial";
+      context.textAlign = "center";
+      context.fillText(
+        "No rated episodes in this selection yet.",
+        width / 2,
+        top + graphHeight / 2
+      );
+    }
+
+    // Save graph positions for click/touch selection
+
+    canvas._astrionPoints = ratedPoints;
+    canvas._astrionRows = rows;
+
+    if (
+      selectedChartEpisode &&
+      !rows.some(ep =>
+        String(ep.id) === String(selectedChartEpisode.id)
+      )
+    ) {
+      selectedChartEpisode = null;
+    }
+
+    if (!selectedChartEpisode && ratedPoints.length) {
+      showChartEpisode(ratedPoints[0].episode);
+    }
+
+    if (scroll && scroll.scrollLeft === 0 && rows.length > 30) {
+      // Keep the graph at its starting position after filtering.
+    }
+  }
+
+  // =====================================
+  // GRAPH INTERACTION
+  // =====================================
+
+  function connectChartInteraction() {
+    const canvas = document.getElementById(
+      "rating-chart-canvas"
+    );
+
+    if (!canvas || canvas.dataset.connected) return;
+
+    function selectNearestPoint(event) {
+      const points = canvas._astrionPoints || [];
+      if (!points.length) return;
+
+      const rect = canvas.getBoundingClientRect();
+
+      const clientX = event.clientX ?? event.touches?.[0]?.clientX;
+      const clientY = event.clientY ?? event.touches?.[0]?.clientY;
+
+      if (clientX === undefined || clientY === undefined) return;
+
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+
+      let nearest = null;
+      let nearestDistance = Infinity;
+
+      points.forEach(point => {
+        const dx = point.x - x;
+        const dy = point.y - y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearest = point;
+        }
+      });
+
+      if (nearest && nearestDistance < 28) {
+        showChartEpisode(nearest.episode);
+        drawRatingGraph(getDashboardEpisodes());
+      }
+    }
+
+    canvas.addEventListener("click", selectNearestPoint);
+
+    canvas.dataset.connected = "true";
+  }
+
+  // =====================================
+  // HIGHEST AND LOWEST RATINGS
+  // =====================================
+
+  function updateRatingHighlights(rows) {
+    const rated = rows
+      .map(episode => {
+        const summary = getRatingSummary(episode);
+
+        return {
+          episode,
+          average: Number(summary.average_rating),
+          votes: Number(summary.total_ratings) || 0
+        };
+      })
+      .filter(item =>
+        item.votes > 0 &&
+        Number.isFinite(item.average)
+      );
+
+    const highestValue = document.getElementById(
+      "rating-highest-value"
+    );
+
+    const highestTitle = document.getElementById(
+      "rating-highest-title"
+    );
+
+    const lowestValue = document.getElementById(
+      "rating-lowest-value"
+    );
+
+    const lowestTitle = document.getElementById(
+      "rating-lowest-title"
+    );
+
+    if (!rated.length) {
+      if (highestValue) highestValue.textContent = "—";
+      if (highestTitle) highestTitle.textContent = "No rated episodes yet";
+      if (lowestValue) lowestValue.textContent = "—";
+      if (lowestTitle) lowestTitle.textContent = "No rated episodes yet";
+      return;
+    }
+
+    const highest = [...rated].sort(
+      (a, b) => b.average - a.average ||
+        b.votes - a.votes
+    )[0];
+
+    const lowest = [...rated].sort(
+      (a, b) => a.average - b.average ||
+        b.votes - a.votes
+    )[0];
+
+    if (highestValue) {
+      highestValue.textContent = `${highest.average.toFixed(2)} / 5`;
+    }
+
+    if (highestTitle) {
+      highestTitle.textContent =
+        `EP ${highest.episode.episode_number} — ${highest.episode.title || "Untitled"}`;
+    }
+
+    if (lowestValue) {
+      lowestValue.textContent = `${lowest.average.toFixed(2)} / 5`;
+    }
+
+    if (lowestTitle) {
+      lowestTitle.textContent =
+        `EP ${lowest.episode.episode_number} — ${lowest.episode.title || "Untitled"}`;
+    }
+  }
+
+  // =====================================
+  // COMPATIBILITY TABLE
+  // =====================================
+
+  function renderRatingDashboardTable(rows) {
     const body = document.getElementById(
       "rating-dashboard-body"
     );
 
     if (!body) return;
 
-    const rows = getDashboardEpisodes();
-
-    const totalPages = Math.max(
-      1,
-      Math.ceil(rows.length / DASHBOARD_PAGE_SIZE)
-    );
-
-    dashboardPage = Math.max(
-      1,
-      Math.min(dashboardPage, totalPages)
-    );
-
-    const start = (dashboardPage - 1) * DASHBOARD_PAGE_SIZE;
-
-    const visibleRows = rows.slice(
-      start,
-      start + DASHBOARD_PAGE_SIZE
-    );
-
     body.innerHTML = "";
 
-    visibleRows.forEach(ep => {
-      const summary = getRatingSummary(ep);
-
-      const average = Number(summary.average_rating);
+    rows.forEach(episode => {
+      const summary = getRatingSummary(episode);
       const votes = Number(summary.total_ratings) || 0;
+      const average = Number(summary.average_rating);
 
       const values = [
-        `EP ${ep.episode_number} — ${ep.title || "Untitled"}`,
-        `Saga ${Number(ep.saga_number) || 1}`,
-        `Arc ${ep.arc_number ?? "—"}`,
+        `EP ${episode.episode_number} — ${episode.title || "Untitled"}`,
+        `Saga ${Number(episode.saga_number) || 1}`,
+        `Arc ${episode.arc_number ?? "—"}`,
         votes && Number.isFinite(average)
           ? `★ ${average.toFixed(1)} / 5`
           : "Not rated",
@@ -836,10 +1284,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       ];
 
       const isTable = body.tagName === "TBODY";
-
-      const row = document.createElement(
-        isTable ? "tr" : "div"
-      );
+      const row = document.createElement(isTable ? "tr" : "div");
 
       row.className = "rating-dashboard-row";
 
@@ -859,40 +1304,17 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       body.appendChild(row);
     });
+  }
 
-    if (visibleRows.length === 0) {
-      const empty = document.createElement(
-        body.tagName === "TBODY" ? "tr" : "div"
-      );
+  // =====================================
+  // RENDER DASHBOARD
+  // =====================================
 
-      const message = document.createElement(
-        body.tagName === "TBODY" ? "td" : "span"
-      );
-
-      message.textContent = "No matching episodes found.";
-
-      if (body.tagName === "TBODY") {
-        message.colSpan = 5;
-      }
-
-      empty.appendChild(message);
-      body.appendChild(empty);
-    }
+  function renderRatingDashboard() {
+    const rows = getDashboardEpisodes();
 
     const count = document.getElementById(
       "rating-dashboard-count"
-    );
-
-    const page = document.getElementById(
-      "rating-dashboard-page"
-    );
-
-    const previous = document.getElementById(
-      "rating-dashboard-prev"
-    );
-
-    const next = document.getElementById(
-      "rating-dashboard-next"
     );
 
     const status = document.getElementById(
@@ -901,28 +1323,23 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (count) {
       count.textContent =
-        `${rows.length} published episode(s)`;
-    }
-
-    if (page) {
-      page.textContent =
-        `Page ${dashboardPage} of ${totalPages}`;
-    }
-
-    if (previous) {
-      previous.disabled = dashboardPage <= 1;
-    }
-
-    if (next) {
-      next.disabled = dashboardPage >= totalPages;
+        `${rows.length} published episode(s) · ${rows.filter(ep => Number(getRatingSummary(ep).total_ratings) > 0).length} rated episode(s)`;
     }
 
     if (status) {
       status.textContent = rows.length
-        ? `Showing ${start + 1}–${Math.min(start + visibleRows.length, rows.length)} of ${rows.length} episodes`
+        ? "Graph shows real community ratings. Select a point to view episode details."
         : "No episodes match your search.";
     }
+
+    updateRatingHighlights(rows);
+    drawRatingGraph(rows);
+    renderRatingDashboardTable(rows);
   }
+
+  // =====================================
+  // CONNECT DASHBOARD
+  // =====================================
 
   function connectRatingDashboard() {
     const search = document.getElementById(
@@ -932,20 +1349,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     const saga = document.getElementById(
       "rating-dashboard-saga"
     );
-
-    const previous = document.getElementById(
-      "rating-dashboard-prev"
-    );
-
-    const next = document.getElementById(
-      "rating-dashboard-next"
-    );
-
-    const body = document.getElementById(
-      "rating-dashboard-body"
-    );
-
-    if (!body) return;
 
     if (saga && !saga.dataset.connected) {
       saga.innerHTML = "";
@@ -971,40 +1374,23 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (search && !search.dataset.connected) {
       search.addEventListener("input", () => {
-        dashboardPage = 1;
+        selectedChartEpisode = null;
         renderRatingDashboard();
       });
 
       search.dataset.connected = "true";
     }
 
-    if (saga && !saga.dataset.listenerConnected) {
+    if (saga && !saga.dataset.connectedListener) {
       saga.addEventListener("change", () => {
-        dashboardPage = 1;
+        selectedChartEpisode = null;
         renderRatingDashboard();
       });
 
-      saga.dataset.listenerConnected = "true";
+      saga.dataset.connectedListener = "true";
     }
 
-    if (previous && !previous.dataset.connected) {
-      previous.addEventListener("click", () => {
-        dashboardPage = Math.max(1, dashboardPage - 1);
-        renderRatingDashboard();
-      });
-
-      previous.dataset.connected = "true";
-    }
-
-    if (next && !next.dataset.connected) {
-      next.addEventListener("click", () => {
-        dashboardPage += 1;
-        renderRatingDashboard();
-      });
-
-      next.dataset.connected = "true";
-    }
-
+    connectChartInteraction();
     renderRatingDashboard();
 
     if (!dashboardRefreshStarted) {
@@ -1022,9 +1408,12 @@ document.addEventListener("DOMContentLoaded", async () => {
           currentView === "episodes" &&
           selectedSaga !== null
         ) {
+          const heading = library.querySelector(
+            ".library-heading"
+          );
+
           const currentArc = Number(
-            library.querySelector(".library-heading")
-              ?.textContent?.replace(/\D/g, "")
+            heading?.textContent?.replace(/\D/g, "")
           );
 
           if (currentArc) {
@@ -1110,6 +1499,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (currentView === "episodes" && selectedSaga !== null) {
       const heading = library.querySelector(".library-heading");
+
       const arc = Number(
         heading?.textContent?.replace(/\D/g, "")
       );
@@ -1379,7 +1769,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     saveHistory(episode);
-
     openReader(episode, data.publicUrl);
   }
 
@@ -1486,7 +1875,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       async function renderPage(placeholder) {
         if (closed || !placeholder.isConnected) return;
-
         if (placeholder.dataset.loading === "true") return;
 
         placeholder.dataset.loading = "true";
@@ -1599,14 +1987,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       previousButton.addEventListener("click", () => {
         if (!previousEpisode) return;
-
         closeReader();
         openEpisode(previousEpisode);
       });
 
       nextButton.addEventListener("click", () => {
         if (!nextEpisode) return;
-
         closeReader();
         openEpisode(nextEpisode);
       });
@@ -1711,7 +2097,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (!entry.isIntersecting) return;
 
             const placeholder = entry.target;
-
             observer.unobserve(placeholder);
 
             renderQueue = renderQueue.then(() =>
@@ -1731,7 +2116,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       } else {
         for (const placeholder of placeholders.slice(1)) {
           if (closed) break;
-
           await renderPage(placeholder);
         }
       }
@@ -1791,7 +2175,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   function getSeasons(saga) {
     return [...new Set(
       episodes
-        .filter(ep => Number(ep.saga_number) === saga)
+        .filter(ep => (Number(ep.saga_number) || 1) === saga)
         .map(ep => Number(ep.season_number) || 1)
     )].sort((a, b) => a - b);
   }
@@ -1800,7 +2184,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     return [...new Set(
       episodes
         .filter(ep =>
-          Number(ep.saga_number) === saga &&
+          (Number(ep.saga_number) || 1) === saga &&
           (Number(ep.season_number) || 1) === season
         )
         .map(ep => Number(ep.arc_number))
@@ -1826,7 +2210,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   // =====================================
-  // RECENTLY READ SECTION
+  // RECENTLY READ
   // =====================================
 
   function renderRecentlyRead() {
