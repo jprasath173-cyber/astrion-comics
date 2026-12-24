@@ -833,3 +833,135 @@ body {
     background: rgba(17, 12, 32, 0.58) !important;
   }
 }
+
+/* =========================================
+   ASTRION COMMUNITY - DARK COSMIC THEME
+========================================= */
+
+/* Community section */
+#community,
+.community-section,
+.astrion-community {
+  color: #f5f1ff;
+}
+
+/* Overall rating panel */
+#overall-rating-value,
+#overall-rating-stars,
+#overall-rating-count {
+  color: #e8c47a;
+}
+
+/* Nickname and comment inputs */
+#comment-nickname,
+#comment-body {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 12px 0;
+  padding: 14px 16px;
+  color: #f5f1ff !important;
+  background: rgba(15, 11, 29, 0.94) !important;
+  border: 1px solid rgba(155, 101, 255, 0.55) !important;
+  border-radius: 12px;
+  outline: none;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  box-shadow: inset 0 0 15px rgba(155, 101, 255, 0.06);
+}
+
+#comment-nickname::placeholder,
+#comment-body::placeholder {
+  color: #aaa3bd !important;
+}
+
+#comment-nickname:focus,
+#comment-body:focus {
+  border-color: #e8c47a !important;
+  box-shadow: 0 0 15px rgba(155, 101, 255, 0.2);
+}
+
+#comment-body {
+  min-height: 115px;
+  resize: vertical;
+}
+
+/* Submit button */
+#comment-submit {
+  display: inline-block;
+  padding: 13px 25px;
+  margin: 8px 0 18px;
+  color: #fff !important;
+  background: linear-gradient(110deg, #713bd1, #a36aff) !important;
+  border: 1px solid #bd99ff !important;
+  border-radius: 30px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  box-shadow: 0 5px 22px rgba(155, 101, 255, 0.2);
+  transition: .25s;
+}
+
+#comment-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 28px rgba(155, 101, 255, 0.4);
+}
+
+/* Comment status */
+#comment-status {
+  color: #e8c47a;
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 8px 0;
+}
+
+/* Comment cards and text */
+#community-comment-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+#community-comment-list > * {
+  color: #f5f1ff !important;
+  background: rgba(18, 14, 34, 0.92) !important;
+  border: 1px solid rgba(181, 140, 255, 0.25) !important;
+  border-radius: 13px;
+  padding: 16px;
+  overflow-wrap: anywhere;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+}
+
+#community-comment-list p,
+#community-comment-list span {
+  color: #d4c9e8;
+  line-height: 1.7;
+}
+
+/* See more */
+#comments-more {
+  padding: 11px 22px;
+  margin-top: 16px;
+  color: #e8c47a !important;
+  background: rgba(155, 101, 255, 0.12) !important;
+  border: 1px solid rgba(181, 140, 255, 0.45) !important;
+  border-radius: 25px;
+}
+
+/* Mobile */
+@media (max-width: 650px) {
+  #comment-nickname,
+  #comment-body {
+    font-size: 13px;
+    padding: 13px;
+  }
+
+  #comment-submit {
+    width: 100%;
+  }
+
+  #community-comment-list > * {
+    padding: 13px;
+  }
+}
