@@ -66,6 +66,7 @@
       </div>
     </div>
 
+    <!-- STORY -->
     <section class="info-section">
       <p class="eyebrow">THE STORY</p>
       <h2>A UNIVERSE OF COUNTLESS DESTINIES</h2>
@@ -78,6 +79,7 @@
       </p>
     </section>
 
+    <!-- SERIES INFORMATION -->
     <section class="info-section">
       <p class="eyebrow">SERIES INFORMATION</p>
       <div class="info-grid">
@@ -86,33 +88,120 @@
         <div><span>FORMAT</span><strong>Anime / Comic</strong></div>
         <div><span>PLANNED EPISODES</span><strong>620</strong></div>
         <div><span>PLANNED ARCS</span><strong>40–50</strong></div>
-        <div><span>GENRES</span><strong>Fantasy, Action, Adventure, Romance, Drama, Comedy, Mystery</strong></div>
+        <div><span>GENRES</span><strong>Fantasy, Action, Adventure, Drama, Comedy, Mystery</strong></div>
       </div>
     </section>
 
+    <!-- CAST -->
     <section class="info-section">
       <p class="eyebrow">MEET THE CAST</p>
       <h2>THE CHARACTERS</h2>
+
       <div class="cast-grid">
         <div><strong>Sora</strong><span>Jeevan</span></div>
         <div><strong>Floryn</strong><span>Shreya</span></div>
         <div><strong>Ling</strong><span>San</span></div>
-        <div><strong>Wanwan</strong><span>unknown</span></div>
+        <div><strong>Wanwan</strong><span>Unknown</span></div>
         <div><strong>Lapu-Lapu</strong><span>Sanjay</span></div>
         <div><strong>Julian</strong><span>Vasee</span></div>
+        <div><strong>Hanabi</strong><span>Wayway</span></div>
         <div><strong>Leo</strong><span>Preetham</span></div>
-        <div><strong>Ami</strong><span>amirdha</span></div>
-        <div><strong>Patrick</strong><span>darshan</span></div>
+        <div><strong>Ami</strong><span>Amirdha</span></div>
+        <div><strong>Patrick</strong><span>Darshan</span></div>
         <div><strong>MT</strong><span>Madhan</span></div>
         <div><strong>Abi</strong><span>Abishake</span></div>
         <div><strong>Smug</strong><span>Sachin</span></div>
         <div><strong>Hari</strong><span>Harikrishnan</span></div>
       </div>
-      <p class="cast-note">Featuring additional characters throughout the ASTRION universe.</p>
+
+      <p class="cast-note">
+        Featuring additional characters throughout the ASTRION universe.
+      </p>
       <p class="cast-note">Names below each character are cast credits.</p>
     </section>
 
-    <!-- EXISTING SUPABASE EPISODE SYSTEM -->
+    <!-- CHARACTER GALLERY -->
+    <section class="info-section" id="character-gallery">
+      <p class="eyebrow">EXPLORE THE UNIVERSE</p>
+      <h2>CHARACTER GALLERY</h2>
+      <p>Meet the characters of ASTRION.</p>
+
+      <div class="astrion-gallery">
+
+        <div class="gallery-card">
+          <img src="sora.png" alt="Sora">
+          <strong>Sora</strong>
+        </div>
+
+        <div class="gallery-card">
+          <img src="floryn.png" alt="Floryn">
+          <strong>Floryn</strong>
+        </div>
+
+        <div class="gallery-card">
+          <img src="ling.png" alt="Ling">
+          <strong>Ling</strong>
+        </div>
+
+        <div class="gallery-card">
+          <img src="wanwan.png" alt="Wanwan">
+          <strong>Wanwan</strong>
+        </div>
+
+        <div class="gallery-card">
+          <img src="lapulapu.png" alt="Lapu-Lapu">
+          <strong>Lapu-Lapu</strong>
+        </div>
+
+        <div class="gallery-card">
+          <img src="julian.png" alt="Julian">
+          <strong>Julian</strong>
+        </div>
+
+        <div class="gallery-card">
+          <img src="hanabi.png" alt="Hanabi">
+          <strong>Hanabi</strong>
+        </div>
+
+        <div class="gallery-card">
+          <img src="ami.png" alt="Ami">
+          <strong>Ami</strong>
+        </div>
+
+        <div class="gallery-card">
+          <img src="leo.png" alt="Leo">
+          <strong>Leo</strong>
+        </div>
+
+        <div class="gallery-card">
+          <img src="patrick.png" alt="Patrick">
+          <strong>Patrick</strong>
+        </div>
+
+        <div class="gallery-card">
+          <img src="mt.png" alt="MT">
+          <strong>MT</strong>
+        </div>
+
+        <div class="gallery-card">
+          <img src="abi.png" alt="Abi">
+          <strong>Abi</strong>
+        </div>
+
+        <div class="gallery-card">
+          <img src="smug.png" alt="Smug">
+          <strong>Smug</strong>
+        </div>
+
+        <div class="gallery-card">
+          <img src="hari.png" alt="Hari">
+          <strong>Hari</strong>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- EPISODE LIBRARY: EXISTING SUPABASE CONNECTION -->
     <section class="info-section" id="episodes">
       <p class="eyebrow">THE ADVENTURE CONTINUES</p>
       <h2>EPISODE LIBRARY</h2>
@@ -122,6 +211,7 @@
       </div>
     </section>
 
+    <!-- FOOTER -->
     <section class="info-section">
       <p class="eyebrow">THE CREATIVE HOUSE</p>
       <h2>ASTRION STUDIOS</h2>
@@ -133,10 +223,11 @@
 
 </main>
 
+<!-- BOTTOM NAVIGATION -->
 <nav class="bottom-nav">
   <a href="#" onclick="showHome()">⌂<span>Home</span></a>
   <a href="#" onclick="showAnime(); setTimeout(() => document.getElementById('episodes').scrollIntoView(), 100)">▤<span>Episodes</span></a>
-  <a href="#" onclick="showAnime(); setTimeout(() => document.querySelector('.cast-grid').scrollIntoView(), 100)">✧<span>Characters</span></a>
+  <a href="#" onclick="showAnime(); setTimeout(() => document.getElementById('character-gallery').scrollIntoView(), 100)">✧<span>Characters</span></a>
   <a href="#" onclick="showAnime(); setTimeout(() => document.querySelector('.info-grid').scrollIntoView(), 100)">◇<span>About</span></a>
 </nav>
 
