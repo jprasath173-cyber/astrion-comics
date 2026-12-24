@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -62,7 +61,7 @@
       background: linear-gradient(145deg,#302047,#171125) !important;
     }
 
-    /* PUBLIC RATING DASHBOARD */
+    /* PUBLIC ASTRION RATING DASHBOARD */
 
     .astrion-community {
       margin-top: 35px;
@@ -116,81 +115,121 @@
       font-size: 14px;
     }
 
-    #rating-dashboard-count {
+    .rating-chart-summary {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .rating-highlight {
+      background: #100d19;
+      border: 1px solid rgba(181,140,255,.2);
+      border-radius: 12px;
+      padding: 14px;
+      min-width: 0;
+    }
+
+    .rating-highlight span {
+      display: block;
+      color: #bdb2d0;
+      font-size: 11px;
+      margin-bottom: 8px;
+    }
+
+    .rating-highlight strong {
+      display: block;
+      color: #e8c47a;
+      font-size: 22px;
+      overflow-wrap: anywhere;
+    }
+
+    .rating-highlight p {
+      color: #c9bddc;
+      font-size: 12px;
+      margin: 7px 0 0;
+    }
+
+    .rating-chart-count {
       color: #c9bddc;
       font-size: 13px;
       margin: 14px 0;
     }
 
-    .rating-table-wrap {
+    .rating-chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      color: #c9bddc;
+      font-size: 12px;
+      margin: 12px 0;
+    }
+
+    .rating-chart-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rating-legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      background: #e8c47a;
+    }
+
+    .rating-chart-scroll {
       width: 100%;
       overflow-x: auto;
-      border-radius: 10px;
-    }
-
-    .rating-dashboard-table {
-      width: 100%;
-      min-width: 390px;
-      border-collapse: collapse;
+      overflow-y: hidden;
       background: #100d19;
-      color: #f5f1ff;
+      border: 1px solid rgba(181,140,255,.15);
+      border-radius: 12px;
+      padding: 8px;
+      box-sizing: border-box;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    #rating-chart-canvas {
+      display: block;
+      width: 100%;
+      min-width: 900px;
+      height: 330px;
+      touch-action: pan-y;
+    }
+
+    .rating-chart-detail {
+      margin-top: 14px;
+      padding: 16px;
+      background: #211831;
+      border: 1px solid rgba(181,140,255,.25);
+      border-radius: 12px;
+    }
+
+    .rating-chart-detail h3 {
+      color: #e8c47a;
+      margin: 0 0 8px;
+      font-size: 17px;
+    }
+
+    .rating-chart-detail p {
+      color: #c9bddc;
       font-size: 13px;
+      margin: 5px 0;
     }
 
-    .rating-dashboard-table th {
-      color: #e8c47a;
-      background: #211831;
-      text-align: left;
-      padding: 13px 10px;
-      white-space: nowrap;
-    }
-
-    .rating-dashboard-table td {
-      padding: 13px 10px;
-      border-bottom: 1px solid rgba(181,140,255,.15);
-    }
-
-    .rating-dashboard-table tbody tr:hover {
-      background: #211831;
-    }
-
-    .rating-dashboard-table .rating-stars {
-      color: #e8c47a;
-    }
-
-    .rating-dashboard-pagination {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 18px;
-    }
-
-    .rating-dashboard-pagination button {
-      padding: 10px 13px;
-      border-radius: 8px;
-      border: 1px solid #765c91;
-      background: #211831;
-      color: white;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    .rating-dashboard-pagination button:disabled {
-      opacity: .35;
-      cursor: not-allowed;
-    }
-
-    #rating-dashboard-page {
-      color: #e8c47a;
-      font-size: 12px;
-      text-align: center;
-    }
-
-    #rating-dashboard-status {
+    .rating-chart-status {
       color: #bdb2d0;
       font-size: 12px;
       margin-top: 14px;
+    }
+
+    /* Compatibility elements for the current dashboard script.
+       The next app.js update will use the graph instead. */
+
+    .rating-legacy-compatibility {
+      display: none !important;
     }
 
     @media(max-width:650px) {
@@ -222,6 +261,22 @@
 
       #episode-rating-dashboard {
         padding: 12px;
+      }
+
+      .rating-chart-summary {
+        gap: 8px;
+      }
+
+      .rating-highlight {
+        padding: 11px;
+      }
+
+      .rating-highlight strong {
+        font-size: 18px;
+      }
+
+      #rating-chart-canvas {
+        height: 290px;
       }
     }
   </style>
@@ -295,13 +350,31 @@
 
       </div>
 
-      <!-- EPISODE RATINGS -->
+      <!-- HIGHEST AND LOWEST RATED EPISODES -->
+      <div class="rating-chart-summary">
+
+        <div class="rating-highlight">
+          <span>HIGHEST RATED EPISODE</span>
+          <strong id="rating-highest-value">—</strong>
+          <p id="rating-highest-title">Waiting for ratings...</p>
+        </div>
+
+        <div class="rating-highlight">
+          <span>LOWEST RATED EPISODE</span>
+          <strong id="rating-lowest-value">—</strong>
+          <p id="rating-lowest-title">Waiting for ratings...</p>
+        </div>
+
+      </div>
+
+      <!-- EPISODE RATING GRAPH -->
       <div id="episode-rating-dashboard">
 
-        <h2>ALL EPISODE RATINGS</h2>
+        <h2>EPISODE RATING GRAPH</h2>
 
         <p>
-          Explore ratings from every published ASTRION episode.
+          Explore the community ratings of published ASTRION episodes.
+          Select a point to view its episode details.
         </p>
 
         <input
@@ -319,40 +392,72 @@
           <option value="all">All Sagas</option>
         </select>
 
-        <div id="rating-dashboard-count">
+        <div id="rating-dashboard-count" class="rating-chart-count">
           Loading episode ratings...
         </div>
 
-        <div class="rating-table-wrap">
+        <div class="rating-chart-legend">
+          <span>
+            <i class="rating-legend-dot"></i>
+            Episode rating
+          </span>
+          <span>Scale: 0–5 stars</span>
+        </div>
 
-          <table class="rating-dashboard-table">
+        <div class="rating-chart-scroll">
+          <canvas
+            id="rating-chart-canvas"
+            width="1400"
+            height="330"
+            aria-label="ASTRION episode rating graph"
+            role="img"
+          ></canvas>
+        </div>
 
-            <thead>
-              <tr>
-                <th>Episode</th>
-                <th>Average Rating</th>
-                <th>Total Votes</th>
-              </tr>
-            </thead>
+        <!-- SELECTED EPISODE DETAILS -->
+        <div
+          class="rating-chart-detail"
+          id="rating-chart-detail"
+          aria-live="polite"
+        >
 
+          <h3 id="rating-chart-episode-title">
+            Select an episode
+          </h3>
+
+          <p id="rating-chart-episode-score">
+            Episode rating will appear here.
+          </p>
+
+          <p id="rating-chart-episode-votes">
+            Select a graph point to see its vote count.
+          </p>
+
+        </div>
+
+        <p
+          id="rating-dashboard-status"
+          class="rating-chart-status"
+          aria-live="polite"
+        ></p>
+
+        <!-- Hidden compatibility elements for the old app.js -->
+        <div class="rating-legacy-compatibility">
+
+          <table>
             <tbody id="rating-dashboard-body">
               <tr>
                 <td colspan="3">Loading ratings...</td>
               </tr>
             </tbody>
-
           </table>
-
-        </div>
-
-        <div class="rating-dashboard-pagination">
 
           <button
             id="rating-dashboard-prev"
             type="button"
             disabled
           >
-            ← Previous
+            Previous
           </button>
 
           <span id="rating-dashboard-page">Page 1</span>
@@ -362,12 +467,10 @@
             type="button"
             disabled
           >
-            Next →
+            Next
           </button>
 
         </div>
-
-        <p id="rating-dashboard-status" aria-live="polite"></p>
 
       </div>
     </section>
@@ -794,7 +897,7 @@ function closeCharacterIfOpen() {
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 
 </body>
 </html>
