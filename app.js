@@ -139,6 +139,68 @@ document.addEventListener("DOMContentLoaded", async () => {
       padding: 25px 10px;
     }
 
+    /* EPISODE SEARCH */
+
+    .astrion-search {
+      margin: 18px 0 22px;
+    }
+
+    .astrion-search input {
+      width: 100%;
+      padding: 15px 17px;
+      border-radius: 12px;
+      border: 1px solid #70528f;
+      background: rgba(20,13,36,.85);
+      color: white;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .astrion-search input:focus {
+      border-color: #c9a5ff;
+      box-shadow: 0 0 0 2px rgba(201,165,255,.12);
+    }
+
+    .astrion-search input::placeholder {
+      color: #a998bc;
+    }
+
+    #episode-search-status {
+      color: #b9a9ca;
+      font-size: 12px;
+      margin: 9px 3px 0;
+    }
+
+    .episode-search-result {
+      width: 100%;
+      display: block;
+      padding: 16px;
+      margin: 10px 0;
+      text-align: left;
+      background: rgba(35,23,55,.85);
+      color: white;
+      border: 1px solid #70528f;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .episode-search-result:active {
+      transform: scale(.98);
+    }
+
+    .episode-search-result strong {
+      display: block;
+      color: #e0ccff;
+      font-size: 15px;
+    }
+
+    .episode-search-result span {
+      display: block;
+      margin-top: 8px;
+      color: #b9a9ca;
+      font-size: 11px;
+    }
+
     .recent-section {
       margin: 22px 0 28px;
     }
@@ -420,6 +482,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       );
 
       if (existing) {
+        if (existing.dataset.loaded === "true") {
+          resolve();
+          return;
+        }
+
         existing.addEventListener("load", resolve, {
           once: true
         });
@@ -437,7 +504,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       script.src =
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
 
-      script.onload = resolve;
+      script.onload = () => {
+        script.dataset.loaded = "true";
+        resolve();
+      };
+
       script.onerror = () =>
         reject(new Error("PDF reader library could not load."));
 
@@ -460,7 +531,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   let selectedSaga = null;
   let selectedSeason = null;
 
-  // Always navigate using actual published episodes.
+  // =====================================
+  // EPISODE ORDER
+  // =====================================
+
   function getOrderedEpisodes() {
     return [...episodes].sort((a, b) =>
       Number(a.episode_number) -
@@ -1092,6 +1166,117 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   // =====================================
+  // GLOBAL EPISODE SEARCH
+  // =====================================
+
+  function renderSearchResults(query) {
+    const status = document.getElementById(
+      "episode-search-status"
+    );
+
+    library.innerHTML = "";
+    currentView = "search";
+
+    if (!/^\d+$/.test(query)) {
+      if (status) {
+        status.textContent =
+          "Please enter a valid episode number.";
+      }
+
+      return;
+    }
+
+    const episodeNumber = Number(query);
+
+    const matches = episodes
+      .filter(ep =>
+        Number(ep.episode_number) === episodeNumber
+      )
+      .sort((a, b) =>
+        Number(a.saga_number) - Number(b.saga_number) ||
+        Number(a.season_number) - Number(b.season_number) ||
+        Number(a.arc_number) - Number(b.arc_number)
+      );
+
+    createHeading(
+      "SEARCH RESULTS",
+      `Results for episode ${episodeNumber}`
+    );
+
+    if (matches.length === 0) {
+      if (status) {
+        status.textContent =
+          "No published episode found with that number.";
+      }
+
+      const empty = document.createElement("p");
+      empty.className = "library-empty";
+      empty.textContent =
+        "This episode has not been published yet.";
+
+      library.appendChild(empty);
+      return;
+    }
+
+    if (status) {
+      status.textContent =
+        `${matches.length} matching episode(s) found.`;
+    }
+
+    matches.forEach(episode => {
+      const button = document.createElement("button");
+      button.className = "episode-search-result";
+
+      const title = document.createElement("strong");
+      title.textContent =
+        `EP ${episode.episode_number} — ${episode.title || "Untitled"}`;
+
+      const details = document.createElement("span");
+      details.textContent =
+        `SAGA ${episode.saga_number || 1} · ` +
+        `SEASON ${episode.season_number || 1} · ` +
+        `ARC ${episode.arc_number}`;
+
+      button.append(title, details);
+
+      button.addEventListener("click", () => {
+        openEpisode(episode);
+      });
+
+      library.appendChild(button);
+    });
+  }
+
+  function connectEpisodeSearch() {
+    const searchInput = document.getElementById(
+      "episode-search"
+    );
+
+    const status = document.getElementById(
+      "episode-search-status"
+    );
+
+    if (!searchInput || !status) {
+      console.warn("ASTRION episode search elements not found.");
+      return;
+    }
+
+    searchInput.addEventListener("input", () => {
+      const query = searchInput.value.trim();
+
+      if (!query) {
+        status.textContent =
+          "Search across all published episodes.";
+
+        renderSagas();
+        return;
+      }
+
+      renderSearchResults(query);
+    });
+  }
+
+  // =====================================
   // LOAD PUBLISHED EPISODES
   // =====================================
 
@@ -1117,7 +1302,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
 
+    connectEpisodeSearch();
     renderSagas();
+
   } catch (error) {
     console.error("ASTRION episode loading error:", error);
 
