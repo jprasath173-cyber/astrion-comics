@@ -1,131 +1,101 @@
-// ==========================================
-// ASTRION STUDIOS - ADMIN UPLOAD ENGINE
-// ==========================================
+const SUPABASE_URL = window.ASTRION_CONFIG.SUPABASE_URL;
+const SUPABASE_KEY = window.ASTRION_CONFIG.SUPABASE_KEY;
 
 const ADMIN_UID = "a9f8c288-7c30-4152-b671-8d0feb1a4338";
 const BUCKET = "astrion-episodes";
 
-const client = window.supabase.createClient(
-  window.ASTRION_CONFIG.SUPABASE_URL,
-  window.ASTRION_CONFIG.SUPABASE_KEY
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
 );
 
-pdfjsLib.GlobalWorkerOptions.workerSrc =
-  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+const $ = (id) => document.getElementById(id);
 
-const $ = id => document.getElementById(id);
-
-let coverBlob = null;
 let selectedPDF = null;
-let isPublishing = false;
+let previewCoverBlob = null;
 
-// ==========================================
-// AUTHENTICATION
-// ==========================================
-
-function showAdmin(session) {
-  const authorized =
-    session && session.user.id === ADMIN_UID;
-
-  $("login").hidden = !!authorized;
-  $("dashboard").hidden = !authorized;
-
-  if (authorized) {
-    loadEpisodes();
-  }
+function message(text) {
+  alert(text);
 }
 
-async function checkAdmin() {
-  const { data, error } = await client.auth.getSession();
-
-  if (error) {
-    $("message").textContent = error.message;
-    return;
-  }
-
-  showAdmin(data.session);
-}
+// ---------- LOGIN ----------
 
 async function login() {
   const email = $("email").value.trim();
   const password = $("password").value;
 
-  $("loginButton").disabled = true;
+  const { data, error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
 
-  try {
-    const { data, error } = await client.auth.signInWithPassword({
-      email,
-      password
-    });
-
-    if (error) throw error;
-
-    if (data.user.id !== ADMIN_UID) {
-      await client.auth.signOut();
-      throw new Error("This account is not authorized.");
-    }
-
-    showAdmin(data.session);
-  } catch (error) {
-    alert(error.message);
-  } finally {
-    $("loginButton").disabled = false;
+  if (error) {
+    message("Login failed: " + error.message);
+    return;
   }
+
+  if (data.user.id !== ADMIN_UID) {
+    await db.auth.signOut();
+    message("Access denied. This account is not the admin.");
+    return;
+  }
+
+  showAdmin();
 }
 
 async function logout() {
-  const { error } = await client.auth.signOut();
-
-  if (error) {
-    alert(error.message);
-    return;
-  }
-
-  showAdmin(null);
+  await db.auth.signOut();
+  location.reload();
 }
 
-client.auth.onAuthStateChange((event, session) => {
-  showAdmin(session);
+function showAdmin() {
+  $("login").style.display = "none";
+  $("dashboard").style.display = "block";
+  loadEpisodes();
+}
+
+// ---------- AUTH SESSION ----------
+
+db.auth.getSession().then(({ data }) => {
+  const user = data.session?.user;
+
+  if (user && user.id === ADMIN_UID) {
+    showAdmin();
+  } else {
+    $("login").style.display = "block";
+    $("dashboard").style.display = "none";
+  }
 });
 
-// ==========================================
-// PDF SELECTION AND COVER EXTRACTION
-// ==========================================
+// ---------- PDF SELECTION ----------
 
-$("pdfFile").addEventListener("change", async event => {
-  const file = event.target.files[0];
+$("pdfFile").addEventListener("change", async (event) => {
+  selectedPDF = event.target.files[0];
+  previewCoverBlob = null;
 
-  selectedPDF = null;
-  coverBlob = null;
+  if (!selectedPDF) return;
 
-  $("coverPreview").style.display = "none";
-  $("message").textContent = "";
-
-  if (!file) return;
-
-  if (
-    file.type !== "application/pdf" &&
-    !file.name.toLowerCase().endsWith(".pdf")
-  ) {
-    $("message").textContent = "Please select a PDF file.";
-    event.target.value = "";
+  if (!selectedPDF.name.toLowerCase().endsWith(".pdf")) {
+    message("Please select a PDF file.");
+    selectedPDF = null;
     return;
   }
 
-  if (file.size > 50 * 1024 * 1024) {
-    $("message").textContent =
-      "PDF is too large. Maximum size is 50 MB.";
-    event.target.value = "";
+  if (selectedPDF.size > 50 * 1024 * 1024) {
+    message("PDF must be smaller than 50 MB.");
+    selectedPDF = null;
     return;
   }
-
-  $("message").textContent = "Extracting first-page cover...";
 
   try {
-    const bytes = await file.arrayBuffer();
+    if (!window.pdfjsLib) {
+      throw new Error("PDF preview library unavailable.");
+    }
+
+    const buffer = await selectedPDF.arrayBuffer();
 
     const pdf = await pdfjsLib.getDocument({
-      data: new Uint8Array(bytes)
+      data: new Uint8Array(buffer)
     }).promise;
 
     const page = await pdf.getPage(1);
@@ -142,101 +112,79 @@ $("pdfFile").addEventListener("change", async event => {
       viewport
     }).promise;
 
-    coverBlob = await new Promise(resolve => {
-      canvas.toBlob(resolve, "image/png");
-    });
+    previewCoverBlob = await new Promise(resolve =>
+      canvas.toBlob(resolve, "image/png")
+    );
 
-    if (!coverBlob) {
-      throw new Error("Could not create cover image.");
+    if (previewCoverBlob) {
+      $("coverPreview").src = URL.createObjectURL(previewCoverBlob);
+      $("coverPreview").style.display = "block";
     }
-
-    selectedPDF = file;
-
-    $("coverPreview").src = URL.createObjectURL(coverBlob);
-    $("coverPreview").style.display = "block";
-
-    $("message").textContent =
-      "Cover extracted successfully! Ready to publish.";
-
   } catch (error) {
-    selectedPDF = null;
-    coverBlob = null;
-
-    $("message").textContent =
-      "PDF error: " + error.message;
+    console.warn("Cover preview unavailable:", error);
+    message("PDF selected. Cover preview is unavailable, but upload can continue.");
   }
 });
 
-// ==========================================
-// PUBLISH EPISODE
-// ==========================================
+// ---------- PUBLISH EPISODE ----------
 
 async function publishEpisode() {
-  if (isPublishing) return;
+  const button = $("publishButton");
 
-  const number = Number($("episodeNumber").value);
+  if (button.disabled) return;
+
+  const episodeNumber = Number($("episodeNumber").value);
   const title = $("episodeTitle").value.trim();
-  const saga = Number($("sagaNumber").value);
-  const arc = Number($("arcNumber").value);
+  const sagaNumber = Number($("sagaNumber").value);
+  const arcNumber = Number($("arcNumber").value);
 
-  if (!selectedPDF || !coverBlob) {
-    alert("Please select a valid PDF first.");
+  if (!selectedPDF) {
+    message("Please select a PDF first.");
     return;
   }
 
   if (
-    !Number.isSafeInteger(number) || number < 1 ||
-    !Number.isSafeInteger(saga) || saga < 1 ||
-    !Number.isSafeInteger(arc) || arc < 1
+    !Number.isInteger(episodeNumber) || episodeNumber < 1 ||
+    !title ||
+    !Number.isInteger(sagaNumber) || sagaNumber < 1 ||
+    !Number.isInteger(arcNumber) || arcNumber < 1
   ) {
-    alert("Enter valid episode, saga and arc numbers.");
+    message("Please enter a valid episode number, title, saga and arc.");
     return;
   }
 
-  if (!title) {
-    alert("Please enter the episode title.");
-    return;
-  }
+  button.disabled = true;
+  button.textContent = "Publishing...";
 
-  const confirmed = confirm(
-    "Publish Episode " + number + " — " + title + "?"
-  );
-
-  if (!confirmed) return;
-
-  isPublishing = true;
-  $("publishButton").disabled = true;
-  $("message").textContent = "Checking admin access...";
-
-  let pdfPath = null;
-  let coverPath = null;
+  const uploadedPaths = [];
 
   try {
-    const { data: sessionData, error: sessionError } =
-      await client.auth.getSession();
+    const { data: userData } = await db.auth.getUser();
 
-    if (sessionError) throw sessionError;
-
-    const session = sessionData.session;
-
-    if (!session || session.user.id !== ADMIN_UID) {
-      throw new Error("Admin login required.");
+    if (userData.user?.id !== ADMIN_UID) {
+      throw new Error("Admin session expired. Please log in again.");
     }
 
-    const safeTitle = title
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "")
-      .slice(0, 60) || "episode";
+    // Check duplicate episode number BEFORE uploading anything.
+    const { data: existing, error: checkError } = await db
+      .from("episodes")
+      .select("id")
+      .eq("episode_number", episodeNumber)
+      .limit(1);
 
-    const folder = "episode-" + String(number).padStart(3, "0");
+    if (checkError) throw checkError;
 
-    pdfPath = folder + "/" + safeTitle + ".pdf";
-    coverPath = folder + "/cover.png";
+    if (existing && existing.length > 0) {
+      throw new Error("This episode number already exists. Choose another number.");
+    }
 
-    $("message").textContent = "Uploading comic PDF...";
+    // Unique paths prevent overwriting previous files.
+    const unique = crypto.randomUUID();
+    const pdfPath = `episode-${episodeNumber}/${unique}.pdf`;
+    const coverPath = `episode-${episodeNumber}/${unique}.png`;
 
-    const { error: pdfError } = await client.storage
+    // Upload PDF.
+    const { error: pdfError } = await db.storage
       .from(BUCKET)
       .upload(pdfPath, selectedPDF, {
         contentType: "application/pdf",
@@ -244,36 +192,41 @@ async function publishEpisode() {
       });
 
     if (pdfError) throw pdfError;
+    uploadedPaths.push(pdfPath);
 
-    $("message").textContent = "Uploading cover image...";
+    // Upload cover if preview extraction succeeded.
+    let finalCoverPath = null;
 
-    const { error: coverError } = await client.storage
-      .from(BUCKET)
-      .upload(coverPath, coverBlob, {
-        contentType: "image/png",
-        upsert: false
-      });
+    if (previewCoverBlob) {
+      const { error: coverError } = await db.storage
+        .from(BUCKET)
+        .upload(coverPath, previewCoverBlob, {
+          contentType: "image/png",
+          upsert: false
+        });
 
-    if (coverError) throw coverError;
+      if (coverError) throw coverError;
 
-    const { error: insertError } = await client
+      uploadedPaths.push(coverPath);
+      finalCoverPath = coverPath;
+    }
+
+    // Insert database record.
+    const { error: insertError } = await db
       .from("episodes")
       .insert({
-        episode_number: number,
-        title: title,
-        saga_number: saga,
-        arc_number: arc,
+        episode_number: episodeNumber,
+        title,
+        saga_number: sagaNumber,
+        arc_number: arcNumber,
         pdf_path: pdfPath,
-        cover_path: coverPath,
+        cover_path: finalCoverPath,
         is_published: true
       });
 
     if (insertError) throw insertError;
 
-    $("message").textContent =
-      "Episode published successfully!";
-
-    alert("ASTRION Episode " + number + " published!");
+    message("Episode published successfully!");
 
     $("pdfFile").value = "";
     $("episodeNumber").value = "";
@@ -281,43 +234,42 @@ async function publishEpisode() {
     $("sagaNumber").value = "";
     $("arcNumber").value = "";
 
+    selectedPDF = null;
+    previewCoverBlob = null;
+
+    $("coverPreview").removeAttribute("src");
     $("coverPreview").style.display = "none";
 
-    selectedPDF = null;
-    coverBlob = null;
-
-    loadEpisodes();
+    await loadEpisodes();
 
   } catch (error) {
+    console.error(error);
 
-    // Clean up files if publishing failed
-    if (pdfPath) {
-      await client.storage.from(BUCKET).remove([pdfPath]);
+    // Remove ONLY files uploaded successfully in this attempt.
+    for (const path of uploadedPaths) {
+      const { error: cleanupError } = await db.storage
+        .from(BUCKET)
+        .remove([path]);
+
+      if (cleanupError) {
+        console.error("Cleanup failed:", path, cleanupError);
+      }
     }
 
-    if (coverPath) {
-      await client.storage.from(BUCKET).remove([coverPath]);
-    }
-
-    $("message").textContent =
-      "Publishing failed: " + error.message;
+    message("Publishing failed: " + error.message);
 
   } finally {
-    isPublishing = false;
-    $("publishButton").disabled = false;
+    button.disabled = false;
+    button.textContent = "Publish Episode";
   }
 }
 
-// ==========================================
-// EPISODE LIBRARY
-// ==========================================
+// ---------- EPISODE LIBRARY ----------
 
 async function loadEpisodes() {
   const list = $("episodeList");
 
-  list.textContent = "Loading episodes...";
-
-  const { data, error } = await client
+  const { data, error } = await db
     .from("episodes")
     .select("*")
     .order("episode_number", { ascending: true });
@@ -328,7 +280,7 @@ async function loadEpisodes() {
   }
 
   if (!data || data.length === 0) {
-    list.textContent = "No episodes published yet.";
+    list.textContent = "No episodes uploaded yet.";
     return;
   }
 
@@ -336,23 +288,28 @@ async function loadEpisodes() {
 
   data.forEach(episode => {
     const item = document.createElement("div");
-    item.className = "episode";
+    item.style.padding = "14px";
+    item.style.marginBottom = "10px";
+    item.style.border = "1px solid #554078";
+    item.style.borderRadius = "12px";
 
     const heading = document.createElement("strong");
     heading.textContent =
-      "EP " + String(episode.episode_number).padStart(3, "0")
-      + " — " + episode.title;
+      `EP ${String(episode.episode_number).padStart(3, "0")} — ${episode.title}`;
 
-    const details = document.createElement("div");
-    details.className = "muted";
+    const details = document.createElement("p");
     details.textContent =
-      "Saga " + episode.saga_number +
-      " • Arc " + episode.arc_number +
-      " • " + (episode.is_published ? "Published" : "Draft");
+      `Saga ${episode.saga_number} • Arc ${episode.arc_number} • ${
+        episode.is_published ? "Published" : "Draft"
+      }`;
 
     item.append(heading, details);
     list.appendChild(item);
   });
 }
 
-checkAdmin();
+// ---------- BUTTON EVENTS ----------
+
+$("loginButton").addEventListener("click", login);
+$("logoutButton").addEventListener("click", logout);
+$("publishButton").addEventListener("click", publishEpisode);
