@@ -283,3 +283,38 @@ body {
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+/* ASTRION ILLUSTRATED HERO BANNER */
+
+.hero-art {
+  height: 280px;
+  background-image:
+    linear-gradient(180deg, transparent 65%, #09071166),
+    url("astrion-hero.png");
+  background-size: cover;
+  background-position: center;
+  border: 1px solid #a78bfa;
+  box-shadow: 0 0 25px #8b45ff35;
+  border-radius: 5px;
+}
+
+.hero-art::before,
+.hero-art::after {
+  display: none;
+}
+
+.hero-word {
+  font-size: clamp(42px, 12vw, 70px);
+  color: white;
+  text-shadow: 0 0 15px #a855f7, 0 0 35px #7c3aed;
+}
+
+.hero-sub {
+  text-shadow: 0 2px 8px #000;
+}
+
+@media (min-width: 700px) {
+  .hero-art {
+    height: 360px;
+  }
+}
