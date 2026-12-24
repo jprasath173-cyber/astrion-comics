@@ -313,3 +313,4 @@ async function loadEpisodes() {
 $("loginButton").addEventListener("click", login);
 $("logoutButton").addEventListener("click", logout);
 $("publishButton").addEventListener("click", publishEpisode);
+$("refreshButton").addEventListener("click", loadEpisodes);
