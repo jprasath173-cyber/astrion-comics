@@ -3,65 +3,218 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ASTRION | Admin</title>
+  <meta name="theme-color" content="#090713">
+  <title>ASTRION | Admin Studio</title>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="config.js"></script>
+
   <style>
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      padding: 24px;
       background: #090713;
-      color: white;
+      color: #f5efff;
       font-family: Arial, sans-serif;
+      padding: 20px;
     }
-    .panel {
-      max-width: 450px;
-      margin: 50px auto;
-      padding: 25px;
+
+    .container {
+      max-width: 650px;
+      margin: auto;
+    }
+
+    header {
+      padding: 22px 0;
+      border-bottom: 1px solid #38284f;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      color: #c9a5ff;
+      font-size: 25px;
+      font-weight: 900;
+      letter-spacing: 3px;
+    }
+
+    .subtitle {
+      color: #9886ad;
+      font-size: 11px;
+      letter-spacing: 3px;
+      margin-top: 7px;
+    }
+
+    .card {
       background: #171225;
-      border: 1px solid #49336e;
-      border-radius: 18px;
+      border: 1px solid #403052;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
     }
-    h1 { color: #c5a5ff; }
-    input, button {
+
+    h2 {
+      font-size: 19px;
+      margin-top: 0;
+    }
+
+    p {
+      color: #aa9bbd;
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      margin: 16px 0 7px;
+      font-size: 13px;
+      color: #d6c5ed;
+    }
+
+    input, select {
       width: 100%;
       padding: 14px;
-      margin: 10px 0;
-      border-radius: 9px;
-      border: 1px solid #59447c;
-      font-size: 16px;
-    }
-    input { background: #0e0b18; color: white; }
-    button {
-      background: #8052d6;
+      background: #0d0a16;
+      border: 1px solid #49385e;
       color: white;
-      font-weight: bold;
-      border: none;
+      border-radius: 9px;
+      font-size: 15px;
     }
-    #message { color: #c5a5ff; }
+
+    input[type="file"] {
+      padding: 12px;
+    }
+
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 10px;
+      padding: 15px;
+      margin-top: 15px;
+      background: #8754d5;
+      color: white;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .5;
+    }
+
+    .secondary {
+      background: #30243e;
+    }
+
+    #coverPreview {
+      width: 150px;
+      max-width: 100%;
+      display: none;
+      margin-top: 15px;
+      border-radius: 10px;
+      border: 1px solid #71539a;
+    }
+
+    #message {
+      color: #d3b4ff;
+      overflow-wrap: anywhere;
+      font-size: 14px;
+    }
+
+    .episode {
+      padding: 14px 0;
+      border-bottom: 1px solid #38284f;
+    }
+
+    .episode:last-child {
+      border-bottom: 0;
+    }
+
+    .episode strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .muted {
+      color: #9b8baa;
+      font-size: 12px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
   </style>
 </head>
+
 <body>
-  <div class="panel">
-    <h1>ASTRION STUDIOS</h1>
-    <p>ADMIN CONTROL CENTER</p>
+  <main class="container">
 
-    <div id="login">
+    <header>
+      <div class="brand">ASTRION</div>
+      <div class="subtitle">STUDIOS • ADMIN CONTROL CENTER</div>
+    </header>
+
+    <section id="login" class="card">
       <h2>Admin Login</h2>
+
+      <label for="email">Email</label>
       <input id="email" type="email" placeholder="Admin email">
+
+      <label for="password">Password</label>
       <input id="password" type="password" placeholder="Password">
-      <button onclick="login()">LOGIN</button>
-    </div>
 
-    <div id="dashboard" hidden>
-      <h2>Welcome, Admin</h2>
-      <p>You are signed in.</p>
-      <button onclick="logout()">LOG OUT</button>
-    </div>
+      <button id="loginButton" onclick="login()">LOGIN</button>
+    </section>
 
-    <p id="message"></p>
-  </div>
+    <section id="dashboard" hidden>
+
+      <div class="card">
+        <h2>Welcome, Admin</h2>
+        <p>Manage your ASTRION comic episodes.</p>
+        <button class="secondary" onclick="logout()">LOG OUT</button>
+      </div>
+
+      <div class="card">
+        <h2>Upload New Episode</h2>
+        <p>Select your comic PDF. Its first page will become the episode cover.</p>
+
+        <label for="pdfFile">Episode PDF</label>
+        <input id="pdfFile" type="file" accept="application/pdf,.pdf">
+
+        <label for="episodeNumber">Episode Number</label>
+        <input id="episodeNumber" type="number" min="1" placeholder="Example: 1">
+
+        <label for="episodeTitle">Episode Title</label>
+        <input id="episodeTitle" type="text" placeholder="Enter episode title">
+
+        <label for="sagaNumber">Saga Number</label>
+        <input id="sagaNumber" type="number" min="1" placeholder="Example: 1">
+
+        <label for="arcNumber">Arc Number</label>
+        <input id="arcNumber" type="number" min="1" placeholder="Example: 1">
+
+        <label>Cover Preview</label>
+        <img id="coverPreview" alt="Episode cover preview">
+
+        <button id="publishButton" onclick="publishEpisode()">
+          PUBLISH EPISODE
+        </button>
+
+        <p id="message">Choose a PDF to begin.</p>
+      </div>
+
+      <div class="card">
+        <h2>Episode Library</h2>
+        <div id="episodeList">Loading episodes...</div>
+        <button class="secondary" onclick="loadEpisodes()">
+          REFRESH LIBRARY
+        </button>
+      </div>
+
+    </section>
+
+    <p class="muted">ASTRION STUDIOS © 2026</p>
+  </main>
 
   <script src="admin.js"></script>
 </body>
