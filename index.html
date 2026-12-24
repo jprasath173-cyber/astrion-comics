@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090711">
   <title>ASTRION STUDIOS | Anime Universe</title>
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 
   <style>
     #character-profile .profile-card {
@@ -61,6 +62,137 @@
       background: linear-gradient(145deg,#302047,#171125) !important;
     }
 
+    /* PUBLIC RATING DASHBOARD */
+
+    .astrion-community {
+      margin-top: 35px;
+    }
+
+    .community-rating {
+      background: linear-gradient(145deg,#211831,#100d1a);
+      border: 1px solid rgba(181,140,255,.3);
+      border-radius: 16px;
+      padding: 24px 15px;
+      text-align: center;
+      margin: 22px 0;
+    }
+
+    #overall-rating-value {
+      font-size: 42px;
+      font-weight: 800;
+      color: #e8c47a;
+      margin: 8px 0;
+    }
+
+    #overall-rating-stars {
+      color: #e8c47a;
+      font-size: 25px;
+      letter-spacing: 4px;
+    }
+
+    #overall-rating-count {
+      color: #bdb2d0;
+      font-size: 13px;
+    }
+
+    #episode-rating-dashboard {
+      margin-top: 30px;
+      padding: 18px;
+      border-radius: 16px;
+      background: #151020;
+      border: 1px solid rgba(181,140,255,.2);
+    }
+
+    #episode-rating-dashboard input,
+    #episode-rating-dashboard select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 13px;
+      margin: 8px 0;
+      border-radius: 9px;
+      border: 1px solid #514064;
+      background: #0e0b17;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    #rating-dashboard-count {
+      color: #c9bddc;
+      font-size: 13px;
+      margin: 14px 0;
+    }
+
+    .rating-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 10px;
+    }
+
+    .rating-dashboard-table {
+      width: 100%;
+      min-width: 390px;
+      border-collapse: collapse;
+      background: #100d19;
+      color: #f5f1ff;
+      font-size: 13px;
+    }
+
+    .rating-dashboard-table th {
+      color: #e8c47a;
+      background: #211831;
+      text-align: left;
+      padding: 13px 10px;
+      white-space: nowrap;
+    }
+
+    .rating-dashboard-table td {
+      padding: 13px 10px;
+      border-bottom: 1px solid rgba(181,140,255,.15);
+    }
+
+    .rating-dashboard-table tbody tr:hover {
+      background: #211831;
+    }
+
+    .rating-dashboard-table .rating-stars {
+      color: #e8c47a;
+    }
+
+    .rating-dashboard-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .rating-dashboard-pagination button {
+      padding: 10px 13px;
+      border-radius: 8px;
+      border: 1px solid #765c91;
+      background: #211831;
+      color: white;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .rating-dashboard-pagination button:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+    }
+
+    #rating-dashboard-page {
+      color: #e8c47a;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    #rating-dashboard-status {
+      color: #bdb2d0;
+      font-size: 12px;
+      margin-top: 14px;
+    }
+
     @media(max-width:650px) {
       #character-profile .profile-card {
         grid-template-columns: 95px minmax(0,1fr) !important;
@@ -86,6 +218,10 @@
 
       #character-profile .profile-divider {
         margin: 12px 0 !important;
+      }
+
+      #episode-rating-dashboard {
+        padding: 12px;
       }
     }
   </style>
@@ -136,59 +272,102 @@
       <div class="folder-footer">OPEN ANIME FOLDER →</div>
     </button>
 
-    <!-- ASTRION COMMUNITY -->
-    <section class="home-studio astrion-community">
+    <!-- PUBLIC ASTRION RATING DASHBOARD -->
+    <section class="home-studio astrion-community"
+             id="astrion-rating-dashboard">
 
       <p class="eyebrow">THE ASTRION COMMUNITY</p>
-      <h2>OUR UNIVERSE, YOUR VOICE</h2>
-      <p>Share your experience and rate the adventures.</p>
+      <h2>ASTRION RATING DASHBOARD</h2>
+      <p>Every episode. Every rating. One universe.</p>
 
-      <!-- OVERALL ANIME RATING -->
+      <!-- OVERALL RATING -->
       <div class="community-rating">
+
         <p class="eyebrow">OVERALL ASTRION RATING</p>
+
         <div id="overall-rating-value">— / 5</div>
+
         <div id="overall-rating-stars">☆☆☆☆☆</div>
-        <p id="overall-rating-count">Loading ratings...</p>
+
+        <p id="overall-rating-count">
+          Loading ratings...
+        </p>
+
       </div>
 
-      <!-- COMMUNITY COMMENTS -->
-      <div class="community-comments">
+      <!-- EPISODE RATINGS -->
+      <div id="episode-rating-dashboard">
 
-        <p class="eyebrow">FAN COMMUNITY</p>
-        <h2>COMMUNITY COMMENTS</h2>
-        <p>What do you think about ASTRION?</p>
+        <h2>ALL EPISODE RATINGS</h2>
 
-        <div class="comment-form">
+        <p>
+          Explore ratings from every published ASTRION episode.
+        </p>
 
-          <input
-            id="comment-nickname"
-            type="text"
-            maxlength="20"
-            placeholder="Your nickname"
-            autocomplete="nickname"
+        <input
+          id="rating-dashboard-search"
+          type="search"
+          placeholder="Search episode number or title..."
+          autocomplete="off"
+          aria-label="Search episode ratings"
+        >
+
+        <select
+          id="rating-dashboard-saga"
+          aria-label="Filter episodes by saga"
+        >
+          <option value="all">All Sagas</option>
+        </select>
+
+        <div id="rating-dashboard-count">
+          Loading episode ratings...
+        </div>
+
+        <div class="rating-table-wrap">
+
+          <table class="rating-dashboard-table">
+
+            <thead>
+              <tr>
+                <th>Episode</th>
+                <th>Average Rating</th>
+                <th>Total Votes</th>
+              </tr>
+            </thead>
+
+            <tbody id="rating-dashboard-body">
+              <tr>
+                <td colspan="3">Loading ratings...</td>
+              </tr>
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <div class="rating-dashboard-pagination">
+
+          <button
+            id="rating-dashboard-prev"
+            type="button"
+            disabled
           >
-
-          <textarea
-            id="comment-body"
-            maxlength="500"
-            rows="4"
-            placeholder="Write your comment..."
-          ></textarea>
-
-          <button id="comment-submit" type="button">
-            POST COMMENT
+            ← Previous
           </button>
 
-          <p id="comment-status" aria-live="polite"></p>
+          <span id="rating-dashboard-page">Page 1</span>
+
+          <button
+            id="rating-dashboard-next"
+            type="button"
+            disabled
+          >
+            Next →
+          </button>
+
         </div>
 
-        <div id="community-comment-list">
-          <p>Loading community comments...</p>
-        </div>
-
-        <button id="comments-more" type="button" hidden>
-          SEE MORE
-        </button>
+        <p id="rating-dashboard-status" aria-live="polite"></p>
 
       </div>
     </section>
@@ -368,7 +547,6 @@
       <h2>EPISODE LIBRARY</h2>
       <p>Choose your saga, season, arc and episode.</p>
 
-      <!-- SEARCH IS OUTSIDE EPISODE-LIST -->
       <div class="astrion-search">
 
         <input
@@ -386,7 +564,6 @@
 
       </div>
 
-      <!-- APP.JS LOADS EPISODES HERE -->
       <div id="episode-list">
         <p>Loading ASTRION library...</p>
       </div>
@@ -617,7 +794,7 @@ function closeCharacterIfOpen() {
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 
 </body>
 </html>
