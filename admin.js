@@ -450,4 +450,4 @@ async function loadEpisodes() {
 // START APPLICATION
 // ======================================
 
-initialize();
+window.addEventListener("DOMContentLoaded", initialize);
