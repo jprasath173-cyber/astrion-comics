@@ -13,6 +13,7 @@ let db = null;
 let selectedPDF = null;
 let previewCoverBlob = null;
 
+
 // ======================================
 // MESSAGE SYSTEM
 // ======================================
@@ -26,6 +27,7 @@ function message(text) {
 
   console.log("ASTRION:", text);
 }
+
 
 // ======================================
 // INITIALIZE
@@ -57,15 +59,22 @@ function initialize() {
 
     $("pdfFile").addEventListener("change", handlePDF);
 
+    $("refreshCommentsButton").addEventListener(
+      "click",
+      loadCommunityComments
+    );
+
     checkSession();
 
   } catch (error) {
     console.error(error);
     message("Startup error: " + error.message);
+
     $("login").hidden = false;
     $("dashboard").hidden = true;
   }
 }
+
 
 // ======================================
 // LOGIN
@@ -81,6 +90,7 @@ async function login() {
   }
 
   const button = $("loginButton");
+
   button.disabled = true;
   button.textContent = "SIGNING IN...";
 
@@ -92,8 +102,9 @@ async function login() {
 
     if (error) throw error;
 
-    if (data.user.id !== ADMIN_UID) {
+    if (data.user?.id !== ADMIN_UID) {
       await db.auth.signOut();
+
       throw new Error("This account is not authorized as admin.");
     }
 
@@ -107,6 +118,7 @@ async function login() {
     button.textContent = "LOGIN";
   }
 }
+
 
 // ======================================
 // SESSION CHECK
@@ -128,21 +140,35 @@ async function checkSession() {
 
   } catch (error) {
     console.error(error);
+
     showLogin();
+
     message("Session check failed: " + error.message);
   }
 }
 
+
+// ======================================
+// DASHBOARD
+// ======================================
+
 function showAdmin() {
   $("login").hidden = true;
   $("dashboard").hidden = false;
+
   loadEpisodes();
+  loadCommunityComments();
 }
 
 function showLogin() {
   $("login").hidden = false;
   $("dashboard").hidden = true;
 }
+
+
+// ======================================
+// LOGOUT
+// ======================================
 
 async function logout() {
   try {
@@ -152,6 +178,7 @@ async function logout() {
 
     selectedPDF = null;
     previewCoverBlob = null;
+
     showLogin();
 
     message("You have logged out.");
@@ -160,6 +187,7 @@ async function logout() {
     message("Logout failed: " + error.message);
   }
 }
+
 
 // ======================================
 // PDF SELECTION AND COVER PREVIEW
@@ -176,13 +204,17 @@ async function handlePDF(event) {
 
   if (!selectedPDF.name.toLowerCase().endsWith(".pdf")) {
     selectedPDF = null;
+
     message("Please select a PDF file.");
+
     return;
   }
 
   if (selectedPDF.size > 50 * 1024 * 1024) {
     selectedPDF = null;
+
     message("PDF must be smaller than 50 MB.");
+
     return;
   }
 
@@ -231,11 +263,15 @@ async function handlePDF(event) {
 
   } catch (error) {
     console.warn("Preview unavailable:", error);
+
     previewCoverBlob = null;
 
-    message("PDF selected. Cover preview unavailable; PDF upload can still continue.");
+    message(
+      "PDF selected. Cover preview unavailable; PDF upload can still continue."
+    );
   }
 }
+
 
 // ======================================
 // PUBLISH EPISODE
@@ -282,7 +318,8 @@ async function publishEpisode() {
       throw new Error("Admin session expired. Please log in again.");
     }
 
-    // Check for an existing episode.
+    // Check existing episode.
+
     const { data: existing, error: checkError } = await db
       .from("episodes")
       .select("id")
@@ -296,6 +333,7 @@ async function publishEpisode() {
     }
 
     // Generate unique file names.
+
     const unique = crypto.randomUUID();
 
     const pdfPath =
@@ -305,6 +343,7 @@ async function publishEpisode() {
       `episode-${episodeNumber}/${unique}.png`;
 
     // Upload PDF.
+
     const { error: pdfError } = await db.storage
       .from(BUCKET)
       .upload(pdfPath, selectedPDF, {
@@ -316,7 +355,8 @@ async function publishEpisode() {
 
     uploadedPaths.push(pdfPath);
 
-    // Upload cover only when available.
+    // Upload cover when available.
+
     let finalCoverPath = null;
 
     if (previewCoverBlob) {
@@ -334,6 +374,7 @@ async function publishEpisode() {
     }
 
     // Insert episode record.
+
     databaseInsertStarted = true;
 
     const { error: insertError } = await db
@@ -350,7 +391,6 @@ async function publishEpisode() {
 
     if (insertError) throw insertError;
 
-    // Successful publication.
     uploadedPaths.length = 0;
 
     message("Episode published successfully!");
@@ -372,9 +412,6 @@ async function publishEpisode() {
   } catch (error) {
     console.error("Publish error:", error);
 
-    // If database insertion was attempted, preserve uploaded
-    // files because the server may have committed the record
-    // even if the browser did not receive the response.
     if (!databaseInsertStarted) {
       for (const path of uploadedPaths) {
         const { error: cleanupError } = await db.storage
@@ -394,6 +431,7 @@ async function publishEpisode() {
     button.textContent = "PUBLISH EPISODE";
   }
 }
+
 
 // ======================================
 // EPISODE LIBRARY
@@ -421,6 +459,7 @@ async function loadEpisodes() {
 
     data.forEach(episode => {
       const item = document.createElement("div");
+
       item.className = "episode";
 
       const heading = document.createElement("strong");
@@ -431,20 +470,189 @@ async function loadEpisodes() {
       const details = document.createElement("p");
 
       details.className = "muted";
+
       details.textContent =
         `Saga ${episode.saga_number} • Arc ${episode.arc_number} • ${
           episode.is_published ? "Published" : "Draft"
         }`;
 
       item.append(heading, details);
+
       list.appendChild(item);
     });
 
   } catch (error) {
     console.error(error);
+
     list.textContent = "Could not load episodes: " + error.message;
   }
 }
+
+
+// ======================================
+// COMMUNITY COMMENT MANAGEMENT
+// ======================================
+
+async function loadCommunityComments() {
+  const list = $("adminCommentList");
+  const status = $("communityAdminMessage");
+  const refreshButton = $("refreshCommentsButton");
+
+  if (!list || !status) return;
+
+  list.textContent = "Loading comments...";
+  status.textContent = "Checking admin access...";
+
+  refreshButton.disabled = true;
+
+  try {
+    // Verify current admin.
+
+    const { data: authData, error: authError } =
+      await db.auth.getUser();
+
+    if (authError) throw authError;
+
+    if (authData.user?.id !== ADMIN_UID) {
+      throw new Error("Admin access required. Please log in again.");
+    }
+
+    // Load every comment, including comments not yet approved.
+
+    const { data, error } = await db
+      .from("community_comments")
+      .select("id,nickname,body,created_at")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    list.innerHTML = "";
+
+    if (!data || data.length === 0) {
+      list.textContent = "No community comments yet.";
+      status.textContent = "0 comments found.";
+
+      return;
+    }
+
+    // Display comments safely.
+
+    data.forEach(comment => {
+      const card = document.createElement("article");
+
+      card.className = "admin-comment";
+
+      const nickname = document.createElement("strong");
+
+      nickname.textContent = comment.nickname || "Anonymous";
+
+      const date = document.createElement("small");
+
+      const createdDate = new Date(comment.created_at);
+
+      date.textContent = Number.isNaN(createdDate.getTime())
+        ? ""
+        : createdDate.toLocaleString();
+
+      const body = document.createElement("p");
+
+      body.textContent = comment.body || "";
+
+      const deleteButton = document.createElement("button");
+
+      deleteButton.type = "button";
+      deleteButton.className = "delete-comment";
+      deleteButton.textContent = "DELETE COMMENT";
+
+      deleteButton.addEventListener("click", () => {
+        deleteCommunityComment(comment.id, deleteButton);
+      });
+
+      card.append(
+        nickname,
+        document.createElement("br"),
+        date,
+        body,
+        deleteButton
+      );
+
+      list.appendChild(card);
+    });
+
+    status.textContent = `${data.length} comment(s) loaded.`;
+
+  } catch (error) {
+    console.error("Comment loading error:", error);
+
+    list.textContent = "Could not load community comments.";
+
+    status.textContent = error.message;
+
+  } finally {
+    refreshButton.disabled = false;
+  }
+}
+
+
+// ======================================
+// DELETE COMMUNITY COMMENT
+// ======================================
+
+async function deleteCommunityComment(id, button) {
+  if (!confirm("Are you sure you want to permanently delete this comment?")) {
+    return;
+  }
+
+  if (button.disabled) return;
+
+  button.disabled = true;
+  button.textContent = "DELETING...";
+
+  const status = $("communityAdminMessage");
+
+  try {
+    // Verify admin identity again.
+
+    const { data: authData, error: authError } =
+      await db.auth.getUser();
+
+    if (authError) throw authError;
+
+    if (authData.user?.id !== ADMIN_UID) {
+      throw new Error("Admin access required.");
+    }
+
+    // Delete comment.
+
+    const { data, error } = await db
+      .from("community_comments")
+      .delete()
+      .eq("id", id)
+      .select("id")
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+      throw new Error(
+        "Comment was not deleted. Check admin permissions."
+      );
+    }
+
+    status.textContent = "Comment deleted successfully.";
+
+    await loadCommunityComments();
+
+  } catch (error) {
+    console.error("Comment deletion error:", error);
+
+    status.textContent = "Delete failed: " + error.message;
+
+    button.disabled = false;
+    button.textContent = "DELETE COMMENT";
+  }
+}
+
 
 // ======================================
 // START APPLICATION
