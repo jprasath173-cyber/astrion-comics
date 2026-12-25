@@ -1,289 +1,348 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090711">
-  <title>ASTRION | Episode Ratings</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090711">
+<title>ASTRION | Episode Ratings</title>
 
-  <style>
-    * { box-sizing: border-box; }
+<style>
+* {
+  box-sizing: border-box;
+}
 
-    body {
-      margin: 0;
-      padding: 20px 14px 50px;
-      background: #090711;
-      color: #f5f1ff;
-      font-family: Arial, sans-serif;
-    }
+body {
+  margin: 0;
+  padding: 18px 12px 50px;
+  background: #090711;
+  color: #f5f1ff;
+  font-family: Arial, sans-serif;
+}
 
-    .page {
-      max-width: 1100px;
-      margin: auto;
-    }
+.page {
+  max-width: 900px;
+  margin: auto;
+}
 
-    .back {
-      display: inline-block;
-      color: #d7baff;
-      text-decoration: none;
-      border: 1px solid #70528f;
-      padding: 11px 15px;
-      border-radius: 9px;
-      margin-bottom: 25px;
-    }
+.back {
+  display: inline-block;
+  color: #d7baff;
+  text-decoration: none;
+  border: 1px solid #70528f;
+  padding: 9px 13px;
+  border-radius: 8px;
+  font-size: 12px;
+  margin-bottom: 22px;
+}
 
-    .eyebrow {
-      color: #e8c47a;
-      letter-spacing: 3px;
-      font-size: 11px;
-      font-weight: bold;
-    }
+.eyebrow {
+  color: #e8c47a;
+  letter-spacing: 3px;
+  font-size: 10px;
+  font-weight: bold;
+}
 
-    h1 {
-      font-size: clamp(27px, 6vw, 44px);
-      margin: 10px 0;
-    }
+h1 {
+  font-size: clamp(26px, 6vw, 40px);
+  margin: 9px 0;
+}
 
-    .subtitle {
-      color: #bdb2d0;
-      line-height: 1.6;
-      font-size: 14px;
-    }
+.subtitle {
+  color: #bdb2d0;
+  font-size: 13px;
+  line-height: 1.5;
+}
 
-    .summary {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin: 25px 0;
-    }
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 22px 0;
+}
 
-    .summary-card {
-      background: #171225;
-      border: 1px solid #49385e;
-      border-radius: 13px;
-      padding: 16px 9px;
-      text-align: center;
-    }
+.summary-card {
+  background: #171225;
+  border: 1px solid #49385e;
+  border-radius: 10px;
+  padding: 12px 5px;
+  text-align: center;
+}
 
-    .summary-card span {
-      display: block;
-      color: #bdb2d0;
-      font-size: 10px;
-      margin-bottom: 9px;
-    }
+.summary-card span {
+  display: block;
+  color: #bdb2d0;
+  font-size: 9px;
+  margin-bottom: 7px;
+}
 
-    .summary-card strong {
-      color: #e8c47a;
-      font-size: 23px;
-    }
+.summary-card strong {
+  color: #e8c47a;
+  font-size: 19px;
+}
 
-    .controls {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin: 22px 0;
-    }
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin: 20px 0 14px;
+}
 
-    input, select {
-      width: 100%;
-      min-width: 0;
-      padding: 14px;
-      border-radius: 9px;
-      border: 1px solid #59436f;
-      background: #151020;
-      color: white;
-      font-size: 14px;
-    }
+input, select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #59436f;
+  background: #151020;
+  color: white;
+  font-size: 13px;
+}
 
-    .status {
-      color: #bdb2d0;
-      font-size: 12px;
-      margin: 15px 0;
-    }
+.status {
+  color: #bdb2d0;
+  font-size: 11px;
+  margin: 12px 0;
+}
 
-    .saga-section {
-      margin: 30px 0;
-      padding: 17px;
-      background: #12101d;
-      border: 1px solid #49385e;
-      border-radius: 15px;
-    }
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 15px 0;
+}
 
-    .saga-heading {
-      color: #e8c47a;
-      font-size: 19px;
-      margin: 0 0 5px;
-    }
+.legend span {
+  font-size: 10px;
+  color: #ddd2e9;
+  padding: 5px 7px;
+  border-radius: 5px;
+}
 
-    .saga-subtitle {
-      color: #bdb2d0;
-      font-size: 12px;
-      margin: 0 0 17px;
-    }
+.legend-green { background: #167a43; }
+.legend-yellow { background: #b18b16; }
+.legend-orange { background: #bd641c; }
+.legend-red { background: #a72b35; }
 
-    .episode-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 9px;
-    }
+.saga-section {
+  margin: 20px 0;
+  background: #12101d;
+  border: 1px solid #49385e;
+  border-radius: 10px;
+  overflow: hidden;
+}
 
-    .episode-tile {
-      min-width: 0;
-      min-height: 91px;
-      border: 1px solid #59436f;
-      border-radius: 10px;
-      padding: 9px 3px;
-      background: #211831;
-      color: white;
-      cursor: pointer;
-      text-align: center;
-    }
+.saga-heading {
+  margin: 0;
+  padding: 13px;
+  background: #211831;
+  color: #e8c47a;
+  font-size: 15px;
+}
 
-    .episode-tile strong {
-      display: block;
-      font-size: 16px;
-      margin-bottom: 7px;
-    }
+.saga-subtitle {
+  padding: 0 13px;
+  color: #9e91ad;
+  font-size: 10px;
+}
 
-    .episode-tile .score {
-      display: block;
-      color: #e8c47a;
-      font-size: 13px;
-      font-weight: bold;
-    }
+.episode-list {
+  padding: 0 10px 8px;
+}
 
-    .episode-tile .votes {
-      display: block;
-      color: #bdb2d0;
-      font-size: 9px;
-      margin-top: 5px;
-    }
+.episode-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 45px;
+  padding: 6px 2px;
+  border-bottom: 1px solid rgba(181,140,255,.12);
+}
 
-    .episode-tile.unrated {
-      background: #171521;
-      border-color: #393343;
-    }
+.episode-row:last-child {
+  border-bottom: none;
+}
 
-    .episode-tile.unrated .score {
-      color: #8e849b;
-    }
+.rating-box {
+  width: 43px;
+  height: 29px;
+  min-width: 43px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 13px;
+  color: #fff;
+  border: none;
+}
 
-    .episode-tile:active {
-      transform: scale(.96);
-    }
+.rating-green { background: #18834b; }
+.rating-yellow { background: #b38c19; }
+.rating-orange { background: #c66a20; }
+.rating-red { background: #ae303a; }
+.rating-unrated {
+  background: #383340;
+  color: #aaa1b5;
+}
 
-    .detail {
-      display: none;
-      position: fixed;
-      z-index: 10;
-      inset: 0;
-      background: rgba(0,0,0,.8);
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
+.episode-info {
+  min-width: 0;
+  flex: 1;
+}
 
-    .detail-card {
-      width: 100%;
-      max-width: 430px;
-      background: #211831;
-      border: 1px solid #a77bd8;
-      border-radius: 17px;
-      padding: 24px;
-    }
+.episode-number {
+  color: #e8c47a;
+  font-size: 11px;
+  font-weight: bold;
+}
 
-    .detail-card h2 {
-      color: #e8c47a;
-      font-size: 21px;
-    }
+.episode-title {
+  display: block;
+  color: #f2edf8;
+  font-size: 12px;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
 
-    .detail-card p {
-      color: #d2c6e0;
-      font-size: 14px;
-      line-height: 1.6;
-    }
+.episode-votes {
+  color: #9e91ad;
+  font-size: 9px;
+  margin-top: 3px;
+}
 
-    .detail-score {
-      font-size: 34px !important;
-      color: #e8c47a !important;
-      font-weight: bold;
-    }
+.episode-row {
+  cursor: pointer;
+}
 
-    .close {
-      width: 100%;
-      padding: 13px;
-      background: #493064;
-      color: white;
-      border: 0;
-      border-radius: 9px;
-      margin-top: 12px;
-      cursor: pointer;
-    }
+.episode-row:active {
+  background: rgba(181,140,255,.08);
+}
 
-    .empty {
-      color: #bdb2d0;
-      text-align: center;
-      padding: 25px;
-    }
+.empty {
+  text-align: center;
+  color: #bdb2d0;
+  padding: 25px 10px;
+  font-size: 13px;
+}
 
-    @media(max-width: 600px) {
-      .summary-card strong { font-size: 19px; }
-      .episode-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
-      .saga-section { padding: 12px; }
-    }
+.detail {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: rgba(0,0,0,.82);
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
 
-    @media(max-width: 360px) {
-      .episode-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
-      .controls { grid-template-columns: 1fr; }
-    }
-  </style>
+.detail-card {
+  width: 100%;
+  max-width: 380px;
+  background: #211831;
+  border: 1px solid #a77bd8;
+  border-radius: 13px;
+  padding: 20px;
+}
+
+.detail-card h2 {
+  color: #e8c47a;
+  font-size: 19px;
+}
+
+.detail-card p {
+  color: #d2c6e0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.detail-score {
+  font-size: 32px !important;
+  font-weight: bold;
+  color: #e8c47a !important;
+}
+
+.close {
+  width: 100%;
+  padding: 11px;
+  border: 0;
+  border-radius: 7px;
+  background: #493064;
+  color: white;
+  margin-top: 10px;
+}
+
+@media(max-width: 420px) {
+  .controls {
+    grid-template-columns: 1fr;
+  }
+
+  .episode-row {
+    gap: 9px;
+  }
+
+  .rating-box {
+    width: 40px;
+    min-width: 40px;
+    height: 27px;
+    font-size: 12px;
+  }
+}
+</style>
 </head>
 
 <body>
 <div class="page">
 
-  <a class="back" href="index.html">← BACK TO ASTRION</a>
+<a class="back" href="index.html">← BACK TO ASTRION</a>
 
-  <p class="eyebrow">ASTRION STUDIOS PRESENTS</p>
-  <h1>EPISODE RATINGS</h1>
-  <p class="subtitle">
-    The community's ratings for every published ASTRION episode.
-    Every score comes from real submitted ratings.
-  </p>
+<p class="eyebrow">ASTRION STUDIOS PRESENTS</p>
+<h1>EPISODE RATINGS</h1>
+<p class="subtitle">
+Community ratings for every published ASTRION episode.
+</p>
 
-  <div class="summary">
-    <div class="summary-card">
-      <span>PUBLISHED EPISODES</span>
-      <strong id="episode-total">—</strong>
-    </div>
-    <div class="summary-card">
-      <span>RATED EPISODES</span>
-      <strong id="rated-total">—</strong>
-    </div>
-    <div class="summary-card">
-      <span>TOTAL VOTES</span>
-      <strong id="vote-total">—</strong>
-    </div>
+<div class="summary">
+  <div class="summary-card">
+    <span>PUBLISHED</span>
+    <strong id="episode-total">—</strong>
   </div>
-
-  <div class="controls">
-    <input id="search" type="search"
-      placeholder="Search episode number or title...">
-    <select id="saga-filter">
-      <option value="all">All Sagas</option>
-    </select>
+  <div class="summary-card">
+    <span>RATED</span>
+    <strong id="rated-total">—</strong>
   </div>
+  <div class="summary-card">
+    <span>TOTAL VOTES</span>
+    <strong id="vote-total">—</strong>
+  </div>
+</div>
 
-  <p class="status" id="status">Connecting to ASTRION...</p>
+<div class="controls">
+  <input id="search" type="search"
+    placeholder="Search episode number or title...">
+  <select id="saga-filter">
+    <option value="all">All Sagas</option>
+  </select>
+</div>
 
-  <div id="ratings-list"></div>
+<div class="legend">
+  <span class="legend-green">9.0–10 Excellent</span>
+  <span class="legend-yellow">7.0–8.9 Good</span>
+  <span class="legend-orange">5.0–6.9 Average</span>
+  <span class="legend-red">Below 5.0</span>
+</div>
 
-  <p class="status" id="last-updated"></p>
+<p class="status" id="status">Connecting...</p>
+
+<div id="ratings-list"></div>
+
+<p class="status" id="last-updated"></p>
+
 </div>
 
 <div class="detail" id="detail">
   <div class="detail-card">
-    <p class="eyebrow">EPISODE INFORMATION</p>
+    <p class="eyebrow">EPISODE DETAILS</p>
     <h2 id="detail-title">Episode</h2>
     <p class="detail-score" id="detail-score">—</p>
     <p id="detail-votes"></p>
@@ -299,15 +358,15 @@
 "use strict";
 
 document.addEventListener("DOMContentLoaded", async () => {
-  const config = window.ASTRION_CONFIG;
 
+  const config = window.ASTRION_CONFIG;
   const status = document.getElementById("status");
   const list = document.getElementById("ratings-list");
   const search = document.getElementById("search");
   const sagaFilter = document.getElementById("saga-filter");
 
   if (!config || !window.supabase) {
-    status.textContent = "Could not connect to ASTRION.";
+    status.textContent = "Supabase connection unavailable.";
     return;
   }
 
@@ -318,87 +377,125 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   let episodes = [];
   let summaries = new Map();
-  let refreshRunning = false;
+  let refreshing = false;
 
-  function getSummary(episode) {
-    return summaries.get(String(episode.id)) || {
+  function getSummary(ep) {
+    return summaries.get(String(ep.id)) || {
       average_rating: null,
       total_ratings: 0
     };
   }
 
-  function makeTile(episode) {
-    const summary = getSummary(episode);
+  function getScore(ep) {
+    const summary = getSummary(ep);
     const votes = Number(summary.total_ratings) || 0;
     const average = Number(summary.average_rating);
-    const rated = votes > 0 && Number.isFinite(average);
 
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className =
-      "episode-tile" + (rated ? "" : " unrated");
+    if (votes <= 0 || !Number.isFinite(average)) {
+      return null;
+    }
 
-    const number = document.createElement("strong");
-    number.textContent =
-      "EP " + String(episode.episode_number).padStart(3, "0");
-
-    const score = document.createElement("span");
-    score.className = "score";
-    score.textContent = rated
-      ? (average * 2).toFixed(1) + " / 10"
-      : "UNRATED";
-
-    const count = document.createElement("span");
-    count.className = "votes";
-    count.textContent = votes + (votes === 1 ? " vote" : " votes");
-
-    button.append(number, score, count);
-    button.addEventListener("click", () => showDetails(episode));
-
-    return button;
+    return average * 2;
   }
 
-  function showDetails(episode) {
-    const summary = getSummary(episode);
+  function getRatingClass(score) {
+    if (score === null) return "rating-unrated";
+    if (score >= 9) return "rating-green";
+    if (score >= 7) return "rating-yellow";
+    if (score >= 5) return "rating-orange";
+    return "rating-red";
+  }
+
+  function showDetails(ep) {
+    const summary = getSummary(ep);
+    const score = getScore(ep);
     const votes = Number(summary.total_ratings) || 0;
-    const average = Number(summary.average_rating);
-    const rated = votes > 0 && Number.isFinite(average);
 
     document.getElementById("detail-title").textContent =
-      "EP " + episode.episode_number + " — " +
-      (episode.title || "Untitled episode");
+      "EP " + ep.episode_number + " — " +
+      (ep.title || "Untitled episode");
 
     document.getElementById("detail-score").textContent =
-      rated ? (average * 2).toFixed(2) + " / 10" : "UNRATED";
+      score === null ? "UNRATED" : score.toFixed(2) + " / 10";
 
     document.getElementById("detail-votes").textContent =
       votes + (votes === 1 ? " community vote" : " community votes");
 
     document.getElementById("detail-group").textContent =
-      "Saga " + (episode.saga_number || 1) +
-      " · Season " + (episode.season_number || 1) +
-      " · Arc " + (episode.arc_number ?? "—");
+      "Saga " + (ep.saga_number || 1) +
+      " · Season " + (ep.season_number || 1) +
+      " · Arc " + (ep.arc_number ?? "—");
 
     document.getElementById("detail").style.display = "flex";
   }
 
-  document.getElementById("close-detail").addEventListener("click", () => {
+  document.getElementById("close-detail").onclick = () => {
     document.getElementById("detail").style.display = "none";
-  });
+  };
 
-  document.getElementById("detail").addEventListener("click", event => {
+  document.getElementById("detail").onclick = event => {
     if (event.target.id === "detail") {
       event.currentTarget.style.display = "none";
     }
-  });
+  };
+
+  function createEpisodeRow(ep) {
+    const score = getScore(ep);
+    const summary = getSummary(ep);
+    const votes = Number(summary.total_ratings) || 0;
+
+    const row = document.createElement("div");
+    row.className = "episode-row";
+    row.tabIndex = 0;
+    row.setAttribute("role", "button");
+
+    const rating = document.createElement("div");
+    rating.className =
+      "rating-box " + getRatingClass(score);
+
+    rating.textContent =
+      score === null ? "—" : score.toFixed(1);
+
+    const info = document.createElement("div");
+    info.className = "episode-info";
+
+    const number = document.createElement("span");
+    number.className = "episode-number";
+    number.textContent =
+      "EP " + String(ep.episode_number).padStart(3, "0");
+
+    const title = document.createElement("span");
+    title.className = "episode-title";
+    title.textContent = ep.title || "Untitled episode";
+
+    const voteText = document.createElement("div");
+    voteText.className = "episode-votes";
+    voteText.textContent =
+      votes + (votes === 1 ? " vote" : " votes");
+
+    info.append(number, title, voteText);
+    row.append(rating, info);
+
+    row.addEventListener("click", () => showDetails(ep));
+    row.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        showDetails(ep);
+      }
+    });
+
+    return row;
+  }
 
   function populateSagaFilter() {
-    const selected = sagaFilter.value;
+    const previous = sagaFilter.value;
+
     const sagas = [...new Set(
       episodes.map(ep => Number(ep.saga_number) || 1)
     )].sort((a, b) => a - b);
 
-    sagaFilter.innerHTML = '<option value="all">All Sagas</option>';
+    sagaFilter.innerHTML =
+      '<option value="all">All Sagas</option>';
 
     sagas.forEach(saga => {
       const option = document.createElement("option");
@@ -408,8 +505,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       sagaFilter.appendChild(option);
     });
 
-    if (sagas.includes(Number(selected))) {
-      sagaFilter.value = selected;
+    if (sagas.includes(Number(previous))) {
+      sagaFilter.value = previous;
     }
   }
 
@@ -419,21 +516,23 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const filtered = episodes.filter(ep => {
       const saga = Number(ep.saga_number) || 1;
-      const text = [
+
+      const searchable = [
         ep.episode_number,
         ep.title || "",
         saga,
         ep.arc_number ?? ""
       ].join(" ").toLowerCase();
 
-      return (!query || text.includes(query)) &&
-        (selectedSaga === "all" || saga === Number(selectedSaga));
+      return (!query || searchable.includes(query)) &&
+        (selectedSaga === "all" ||
+         saga === Number(selectedSaga));
     });
 
     list.innerHTML = "";
 
     if (!filtered.length) {
-      const empty = document.createElement("p");
+      const empty = document.createElement("div");
       empty.className = "empty";
       empty.textContent = "No matching episodes found.";
       list.appendChild(empty);
@@ -445,7 +544,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     filtered.forEach(ep => {
       const saga = Number(ep.saga_number) || 1;
       const season = Number(ep.season_number) || 1;
-      const key = "s" + saga + "-season" + season;
+      const key = saga + "-" + season;
 
       if (!groups.has(key)) {
         groups.set(key, {
@@ -470,24 +569,23 @@ document.addEventListener("DOMContentLoaded", async () => {
       const subtitle = document.createElement("p");
       subtitle.className = "saga-subtitle";
       subtitle.textContent =
-        "SEASON " + String(group.season).padStart(2, "0") +
-        " · " + group.episodes.length + " episodes";
+        "SEASON " + String(group.season).padStart(2, "0");
 
-      const grid = document.createElement("div");
-      grid.className = "episode-grid";
+      const episodeList = document.createElement("div");
+      episodeList.className = "episode-list";
 
       group.episodes.forEach(ep => {
-        grid.appendChild(makeTile(ep));
+        episodeList.appendChild(createEpisodeRow(ep));
       });
 
-      section.append(heading, subtitle, grid);
+      section.append(heading, subtitle, episodeList);
       list.appendChild(section);
     });
   }
 
   async function refreshRatings() {
-    if (refreshRunning) return;
-    refreshRunning = true;
+    if (refreshing) return;
+    refreshing = true;
 
     try {
       const { data, error } = await db
@@ -505,21 +603,18 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
       });
 
-      const ratedEpisodes = episodes.filter(ep => {
-        const summary = getSummary(ep);
-        return Number(summary.total_ratings) > 0 &&
-          Number.isFinite(Number(summary.average_rating));
-      });
+      const rated = episodes.filter(ep => getScore(ep) !== null);
 
       const totalVotes = episodes.reduce((total, ep) => {
-        return total + (Number(getSummary(ep).total_ratings) || 0);
+        return total +
+          (Number(getSummary(ep).total_ratings) || 0);
       }, 0);
 
       document.getElementById("episode-total").textContent =
         episodes.length;
 
       document.getElementById("rated-total").textContent =
-        ratedEpisodes.length;
+        rated.length;
 
       document.getElementById("vote-total").textContent =
         totalVotes;
@@ -527,17 +622,17 @@ document.addEventListener("DOMContentLoaded", async () => {
       render();
 
       status.textContent =
-        "Live rating data loaded · Checking for updates automatically.";
+        "Ratings loaded successfully · Automatic updates enabled.";
 
       document.getElementById("last-updated").textContent =
         "Last updated: " + new Date().toLocaleTimeString();
 
     } catch (error) {
-      console.error("ASTRION rating refresh:", error);
+      console.error(error);
       status.textContent =
-        "Unable to refresh ratings. Please check your connection.";
+        "Unable to update ratings. Check your connection.";
     } finally {
-      refreshRunning = false;
+      refreshing = false;
     }
   }
 
@@ -558,22 +653,21 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (!episodes.length) {
       status.textContent = "No published episodes yet.";
-      list.textContent = "";
       return;
     }
 
     await refreshRatings();
 
-    // Refresh the summary view every five seconds.
-    // New averages appear after the database view updates.
     window.setInterval(refreshRatings, 5000);
 
   } catch (error) {
-    console.error("ASTRION ratings page:", error);
+    console.error(error);
     status.textContent =
-      "Could not load episodes: " + (error.message || error);
+      "Could not load episodes: " + error.message;
   }
+
 });
 </script>
+
 </body>
 </html>
