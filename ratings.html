@@ -3,290 +3,238 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090711">
+<meta name="theme-color" content="#090909">
 <title>ASTRION | Episode Ratings</title>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ padding:18px 12px 45px;
+ background:#090909;
+ color:#eee;
+ font-family:Arial,sans-serif
 }
 
-body {
-  margin: 0;
-  padding: 18px 12px 50px;
-  background: #090711;
-  color: #f5f1ff;
-  font-family: Arial, sans-serif;
+.page{max-width:850px;margin:auto}
+
+.back{
+ display:inline-block;
+ color:#ddd;
+ text-decoration:none;
+ border:1px solid #444;
+ padding:9px 13px;
+ border-radius:5px;
+ font-size:12px;
+ margin-bottom:22px
 }
 
-.page {
-  max-width: 900px;
-  margin: auto;
+.eyebrow{
+ color:#aaa;
+ letter-spacing:3px;
+ font-size:10px;
+ font-weight:bold
 }
 
-.back {
-  display: inline-block;
-  color: #d7baff;
-  text-decoration: none;
-  border: 1px solid #70528f;
-  padding: 9px 13px;
-  border-radius: 8px;
-  font-size: 12px;
-  margin-bottom: 22px;
+h1{font-size:32px;margin:9px 0}
+
+.subtitle{color:#999;font-size:13px;line-height:1.5}
+
+.summary{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:8px;
+ margin:22px 0
 }
 
-.eyebrow {
-  color: #e8c47a;
-  letter-spacing: 3px;
-  font-size: 10px;
-  font-weight: bold;
+.summary-card{
+ background:#151515;
+ border:1px solid #292929;
+ padding:12px 5px;
+ text-align:center
 }
 
-h1 {
-  font-size: clamp(26px, 6vw, 40px);
-  margin: 9px 0;
+.summary-card span{
+ display:block;
+ color:#999;
+ font-size:9px;
+ margin-bottom:7px
 }
 
-.subtitle {
-  color: #bdb2d0;
-  font-size: 13px;
-  line-height: 1.5;
+.summary-card strong{font-size:19px;color:#fff}
+
+.controls{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:9px;
+ margin:20px 0
 }
 
-.summary {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin: 22px 0;
+input,select{
+ width:100%;
+ padding:12px;
+ background:#151515;
+ color:white;
+ border:1px solid #444;
+ border-radius:4px;
+ font-size:13px
 }
 
-.summary-card {
-  background: #171225;
-  border: 1px solid #49385e;
-  border-radius: 10px;
-  padding: 12px 5px;
-  text-align: center;
+.status{color:#999;font-size:11px;margin:12px 0}
+
+.legend{
+ display:flex;
+ flex-wrap:wrap;
+ gap:12px;
+ margin:15px 0
 }
 
-.summary-card span {
-  display: block;
-  color: #bdb2d0;
-  font-size: 9px;
-  margin-bottom: 7px;
+.legend span{font-size:10px;color:#ccc}
+.legend i{
+ display:inline-block;
+ width:9px;
+ height:9px;
+ margin-right:4px
 }
 
-.summary-card strong {
-  color: #e8c47a;
-  font-size: 19px;
+.green{background:#168b48}
+.yellow{background:#d1a900}
+.orange{background:#e47722}
+.red{background:#c92f38}
+.grey{background:#555}
+
+.saga-section{
+ margin:22px 0;
+ background:transparent;
+ border:0;
+ border-radius:0
 }
 
-.controls {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px;
-  margin: 20px 0 14px;
+.saga-heading{
+ color:#eee;
+ font-size:15px;
+ font-weight:bold;
+ padding:10px 0;
+ margin:0;
+ border-bottom:1px solid #444
 }
 
-input, select {
-  width: 100%;
-  min-width: 0;
-  padding: 12px;
-  border-radius: 8px;
-  border: 1px solid #59436f;
-  background: #151020;
-  color: white;
-  font-size: 13px;
+.saga-subtitle{
+ color:#777;
+ font-size:10px;
+ margin:7px 0
 }
 
-.status {
-  color: #bdb2d0;
-  font-size: 11px;
-  margin: 12px 0;
+.episode-list{width:100%}
+
+.episode-row{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ min-height:43px;
+ padding:5px 0;
+ border-bottom:1px solid #202020;
+ cursor:pointer
 }
 
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin: 15px 0;
+.rating-box{
+ width:42px;
+ height:29px;
+ min-width:42px;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ color:#fff;
+ font-weight:bold;
+ font-size:13px;
+ border:0;
+ border-radius:0
 }
 
-.legend span {
-  font-size: 10px;
-  color: #ddd2e9;
-  padding: 5px 7px;
-  border-radius: 5px;
+.rating-green{background:#168b48}
+.rating-yellow{background:#d1a900;color:#111}
+.rating-orange{background:#e47722}
+.rating-red{background:#c92f38}
+.rating-unrated{background:#555}
+
+.episode-info{
+ flex:1;
+ min-width:0;
+ display:flex;
+ align-items:center;
+ gap:9px
 }
 
-.legend-green { background: #167a43; }
-.legend-yellow { background: #b18b16; }
-.legend-orange { background: #bd641c; }
-.legend-red { background: #a72b35; }
-
-.saga-section {
-  margin: 20px 0;
-  background: #12101d;
-  border: 1px solid #49385e;
-  border-radius: 10px;
-  overflow: hidden;
+.episode-number{
+ color:#aaa;
+ font-size:11px;
+ font-weight:bold;
+ white-space:nowrap
 }
 
-.saga-heading {
-  margin: 0;
-  padding: 13px;
-  background: #211831;
-  color: #e8c47a;
-  font-size: 15px;
+.episode-title{
+ color:#eee;
+ font-size:12px;
+ overflow-wrap:anywhere
 }
 
-.saga-subtitle {
-  padding: 0 13px;
-  color: #9e91ad;
-  font-size: 10px;
+.episode-votes{
+ color:#777;
+ font-size:10px;
+ min-width:52px;
+ text-align:right
 }
 
-.episode-list {
-  padding: 0 10px 8px;
+.episode-row:active{background:#181818}
+
+.empty{
+ text-align:center;
+ color:#999;
+ padding:25px
 }
 
-.episode-row {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  min-height: 45px;
-  padding: 6px 2px;
-  border-bottom: 1px solid rgba(181,140,255,.12);
+.detail{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:10;
+ background:rgba(0,0,0,.85);
+ align-items:center;
+ justify-content:center;
+ padding:18px
 }
 
-.episode-row:last-child {
-  border-bottom: none;
+.detail-card{
+ width:100%;
+ max-width:360px;
+ background:#151515;
+ border:1px solid #555;
+ padding:20px;
+ border-radius:5px
 }
 
-.rating-box {
-  width: 43px;
-  height: 29px;
-  min-width: 43px;
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: bold;
-  font-size: 13px;
-  color: #fff;
-  border: none;
+.detail-card h2{font-size:18px}
+.detail-card p{color:#bbb;font-size:13px}
+.detail-score{font-size:32px!important;color:#e8c47a!important}
+
+.close{
+ width:100%;
+ padding:11px;
+ border:0;
+ background:#333;
+ color:white;
+ margin-top:10px
 }
 
-.rating-green { background: #18834b; }
-.rating-yellow { background: #b38c19; }
-.rating-orange { background: #c66a20; }
-.rating-red { background: #ae303a; }
-.rating-unrated {
-  background: #383340;
-  color: #aaa1b5;
-}
-
-.episode-info {
-  min-width: 0;
-  flex: 1;
-}
-
-.episode-number {
-  color: #e8c47a;
-  font-size: 11px;
-  font-weight: bold;
-}
-
-.episode-title {
-  display: block;
-  color: #f2edf8;
-  font-size: 12px;
-  margin-top: 3px;
-  overflow-wrap: anywhere;
-}
-
-.episode-votes {
-  color: #9e91ad;
-  font-size: 9px;
-  margin-top: 3px;
-}
-
-.episode-row {
-  cursor: pointer;
-}
-
-.episode-row:active {
-  background: rgba(181,140,255,.08);
-}
-
-.empty {
-  text-align: center;
-  color: #bdb2d0;
-  padding: 25px 10px;
-  font-size: 13px;
-}
-
-.detail {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  background: rgba(0,0,0,.82);
-  align-items: center;
-  justify-content: center;
-  padding: 18px;
-}
-
-.detail-card {
-  width: 100%;
-  max-width: 380px;
-  background: #211831;
-  border: 1px solid #a77bd8;
-  border-radius: 13px;
-  padding: 20px;
-}
-
-.detail-card h2 {
-  color: #e8c47a;
-  font-size: 19px;
-}
-
-.detail-card p {
-  color: #d2c6e0;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.detail-score {
-  font-size: 32px !important;
-  font-weight: bold;
-  color: #e8c47a !important;
-}
-
-.close {
-  width: 100%;
-  padding: 11px;
-  border: 0;
-  border-radius: 7px;
-  background: #493064;
-  color: white;
-  margin-top: 10px;
-}
-
-@media(max-width: 420px) {
-  .controls {
-    grid-template-columns: 1fr;
-  }
-
-  .episode-row {
-    gap: 9px;
-  }
-
-  .rating-box {
-    width: 40px;
-    min-width: 40px;
-    height: 27px;
-    font-size: 12px;
-  }
+@media(max-width:480px){
+ .controls{grid-template-columns:1fr}
+ .episode-row{gap:8px}
+ .rating-box{width:39px;min-width:39px;height:27px}
+ .episode-info{gap:6px}
+ .episode-number{font-size:10px}
+ .episode-title{font-size:11px}
+ .episode-votes{font-size:9px;min-width:42px}
 }
 </style>
 </head>
@@ -296,59 +244,55 @@ input, select {
 
 <a class="back" href="index.html">← BACK TO ASTRION</a>
 
-<p class="eyebrow">ASTRION STUDIOS PRESENTS</p>
+<p class="eyebrow">ASTRION STUDIOS</p>
 <h1>EPISODE RATINGS</h1>
-<p class="subtitle">
-Community ratings for every published ASTRION episode.
-</p>
+<p class="subtitle">Community ratings for every published episode.</p>
 
 <div class="summary">
-  <div class="summary-card">
-    <span>PUBLISHED</span>
-    <strong id="episode-total">—</strong>
-  </div>
-  <div class="summary-card">
-    <span>RATED</span>
-    <strong id="rated-total">—</strong>
-  </div>
-  <div class="summary-card">
-    <span>TOTAL VOTES</span>
-    <strong id="vote-total">—</strong>
-  </div>
+ <div class="summary-card">
+  <span>PUBLISHED</span>
+  <strong id="episode-total">—</strong>
+ </div>
+ <div class="summary-card">
+  <span>RATED</span>
+  <strong id="rated-total">—</strong>
+ </div>
+ <div class="summary-card">
+  <span>TOTAL VOTES</span>
+  <strong id="vote-total">—</strong>
+ </div>
 </div>
 
 <div class="controls">
-  <input id="search" type="search"
-    placeholder="Search episode number or title...">
-  <select id="saga-filter">
-    <option value="all">All Sagas</option>
-  </select>
+ <input id="search" type="search" placeholder="Search episode number or title...">
+ <select id="saga-filter">
+  <option value="all">All Sagas</option>
+ </select>
 </div>
 
 <div class="legend">
-  <span class="legend-green">9.0–10 Excellent</span>
-  <span class="legend-yellow">7.0–8.9 Good</span>
-  <span class="legend-orange">5.0–6.9 Average</span>
-  <span class="legend-red">Below 5.0</span>
+ <span><i class="green"></i>Green 9–10</span>
+ <span><i class="yellow"></i>Yellow 7–8.9</span>
+ <span><i class="orange"></i>Orange 5–6.9</span>
+ <span><i class="red"></i>Red Below 5</span>
+ <span><i class="grey"></i>Unrated</span>
 </div>
 
 <p class="status" id="status">Connecting...</p>
-
 <div id="ratings-list"></div>
-
 <p class="status" id="last-updated"></p>
 
 </div>
 
 <div class="detail" id="detail">
-  <div class="detail-card">
-    <p class="eyebrow">EPISODE DETAILS</p>
-    <h2 id="detail-title">Episode</h2>
-    <p class="detail-score" id="detail-score">—</p>
-    <p id="detail-votes"></p>
-    <p id="detail-group"></p>
-    <button class="close" id="close-detail">CLOSE</button>
-  </div>
+ <div class="detail-card">
+  <p>EPISODE DETAILS</p>
+  <h2 id="detail-title">Episode</h2>
+  <p class="detail-score" id="detail-score">—</p>
+  <p id="detail-votes"></p>
+  <p id="detail-group"></p>
+  <button class="close" id="close-detail">CLOSE</button>
+ </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -357,317 +301,269 @@ Community ratings for every published ASTRION episode.
 <script>
 "use strict";
 
-document.addEventListener("DOMContentLoaded", async () => {
+document.addEventListener("DOMContentLoaded",async()=>{
+ const config=window.ASTRION_CONFIG;
+ const status=document.getElementById("status");
+ const list=document.getElementById("ratings-list");
+ const search=document.getElementById("search");
+ const sagaFilter=document.getElementById("saga-filter");
 
-  const config = window.ASTRION_CONFIG;
-  const status = document.getElementById("status");
-  const list = document.getElementById("ratings-list");
-  const search = document.getElementById("search");
-  const sagaFilter = document.getElementById("saga-filter");
+ if(!config||!window.supabase){
+  status.textContent="Supabase connection unavailable.";
+  return;
+ }
 
-  if (!config || !window.supabase) {
-    status.textContent = "Supabase connection unavailable.";
-    return;
-  }
+ const db=window.supabase.createClient(
+  config.SUPABASE_URL,
+  config.SUPABASE_KEY
+ );
 
-  const db = window.supabase.createClient(
-    config.SUPABASE_URL,
-    config.SUPABASE_KEY
-  );
+ let episodes=[];
+ let summaries=new Map();
+ let refreshing=false;
 
-  let episodes = [];
-  let summaries = new Map();
-  let refreshing = false;
+ function summary(ep){
+  return summaries.get(String(ep.id))||{
+   average_rating:null,
+   total_ratings:0
+  };
+ }
 
-  function getSummary(ep) {
-    return summaries.get(String(ep.id)) || {
-      average_rating: null,
-      total_ratings: 0
-    };
-  }
+ function score(ep){
+  const s=summary(ep);
+  const votes=Number(s.total_ratings)||0;
+  const average=Number(s.average_rating);
+  return votes>0&&Number.isFinite(average)?average*2:null;
+ }
 
-  function getScore(ep) {
-    const summary = getSummary(ep);
-    const votes = Number(summary.total_ratings) || 0;
-    const average = Number(summary.average_rating);
+ function ratingClass(value){
+  if(value===null)return "rating-unrated";
+  if(value>=9)return "rating-green";
+  if(value>=7)return "rating-yellow";
+  if(value>=5)return "rating-orange";
+  return "rating-red";
+ }
 
-    if (votes <= 0 || !Number.isFinite(average)) {
-      return null;
-    }
+ function details(ep){
+  const s=summary(ep);
+  const value=score(ep);
+  const votes=Number(s.total_ratings)||0;
 
-    return average * 2;
-  }
+  document.getElementById("detail-title").textContent=
+   "EP "+ep.episode_number+" — "+(ep.title||"Untitled episode");
 
-  function getRatingClass(score) {
-    if (score === null) return "rating-unrated";
-    if (score >= 9) return "rating-green";
-    if (score >= 7) return "rating-yellow";
-    if (score >= 5) return "rating-orange";
-    return "rating-red";
-  }
+  document.getElementById("detail-score").textContent=
+   value===null?"UNRATED":value.toFixed(2)+" / 10";
 
-  function showDetails(ep) {
-    const summary = getSummary(ep);
-    const score = getScore(ep);
-    const votes = Number(summary.total_ratings) || 0;
+  document.getElementById("detail-votes").textContent=
+   votes+" community votes";
 
-    document.getElementById("detail-title").textContent =
-      "EP " + ep.episode_number + " — " +
-      (ep.title || "Untitled episode");
+  document.getElementById("detail-group").textContent=
+   "Saga "+(ep.saga_number||1)+
+   " · Season "+(ep.season_number||1)+
+   " · Arc "+(ep.arc_number??"—");
 
-    document.getElementById("detail-score").textContent =
-      score === null ? "UNRATED" : score.toFixed(2) + " / 10";
+  document.getElementById("detail").style.display="flex";
+ }
 
-    document.getElementById("detail-votes").textContent =
-      votes + (votes === 1 ? " community vote" : " community votes");
+ document.getElementById("close-detail").onclick=()=>{
+  document.getElementById("detail").style.display="none";
+ };
 
-    document.getElementById("detail-group").textContent =
-      "Saga " + (ep.saga_number || 1) +
-      " · Season " + (ep.season_number || 1) +
-      " · Arc " + (ep.arc_number ?? "—");
+ document.getElementById("detail").onclick=e=>{
+  if(e.target.id==="detail")e.currentTarget.style.display="none";
+ };
 
-    document.getElementById("detail").style.display = "flex";
-  }
+ function createRow(ep){
+  const value=score(ep);
+  const votes=Number(summary(ep).total_ratings)||0;
 
-  document.getElementById("close-detail").onclick = () => {
-    document.getElementById("detail").style.display = "none";
+  const row=document.createElement("div");
+  row.className="episode-row";
+  row.tabIndex=0;
+
+  const box=document.createElement("div");
+  box.className="rating-box "+ratingClass(value);
+  box.textContent=value===null?"—":value.toFixed(1);
+
+  const info=document.createElement("div");
+  info.className="episode-info";
+
+  const number=document.createElement("span");
+  number.className="episode-number";
+  number.textContent="EP "+String(ep.episode_number).padStart(3,"0");
+
+  const title=document.createElement("span");
+  title.className="episode-title";
+  title.textContent=ep.title||"Untitled episode";
+
+  const voteText=document.createElement("span");
+  voteText.className="episode-votes";
+  voteText.textContent=votes+" votes";
+
+  info.append(number,title);
+  row.append(box,info,voteText);
+
+  row.onclick=()=>details(ep);
+  row.onkeydown=e=>{
+   if(e.key==="Enter"||e.key===" "){
+    e.preventDefault();
+    details(ep);
+   }
   };
 
-  document.getElementById("detail").onclick = event => {
-    if (event.target.id === "detail") {
-      event.currentTarget.style.display = "none";
-    }
-  };
+  return row;
+ }
 
-  function createEpisodeRow(ep) {
-    const score = getScore(ep);
-    const summary = getSummary(ep);
-    const votes = Number(summary.total_ratings) || 0;
+ function populateSagas(){
+  const previous=sagaFilter.value;
+  const sagas=[...new Set(
+   episodes.map(ep=>Number(ep.saga_number)||1)
+  )].sort((a,b)=>a-b);
 
-    const row = document.createElement("div");
-    row.className = "episode-row";
-    row.tabIndex = 0;
-    row.setAttribute("role", "button");
+  sagaFilter.innerHTML='<option value="all">All Sagas</option>';
 
-    const rating = document.createElement("div");
-    rating.className =
-      "rating-box " + getRatingClass(score);
+  sagas.forEach(saga=>{
+   const option=document.createElement("option");
+   option.value=String(saga);
+   option.textContent="Saga "+String(saga).padStart(2,"0");
+   sagaFilter.appendChild(option);
+  });
 
-    rating.textContent =
-      score === null ? "—" : score.toFixed(1);
+  if(sagas.includes(Number(previous)))sagaFilter.value=previous;
+ }
 
-    const info = document.createElement("div");
-    info.className = "episode-info";
+ function render(){
+  const query=search.value.trim().toLowerCase();
+  const selected=sagaFilter.value;
 
-    const number = document.createElement("span");
-    number.className = "episode-number";
-    number.textContent =
-      "EP " + String(ep.episode_number).padStart(3, "0");
+  const filtered=episodes.filter(ep=>{
+   const saga=Number(ep.saga_number)||1;
+   const text=[
+    ep.episode_number,ep.title||"",saga,ep.arc_number??""
+   ].join(" ").toLowerCase();
 
-    const title = document.createElement("span");
-    title.className = "episode-title";
-    title.textContent = ep.title || "Untitled episode";
+   return (!query||text.includes(query))&&
+    (selected==="all"||saga===Number(selected));
+  });
 
-    const voteText = document.createElement("div");
-    voteText.className = "episode-votes";
-    voteText.textContent =
-      votes + (votes === 1 ? " vote" : " votes");
+  list.innerHTML="";
 
-    info.append(number, title, voteText);
-    row.append(rating, info);
-
-    row.addEventListener("click", () => showDetails(ep));
-    row.addEventListener("keydown", event => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        showDetails(ep);
-      }
-    });
-
-    return row;
+  if(!filtered.length){
+   const empty=document.createElement("div");
+   empty.className="empty";
+   empty.textContent="No matching episodes found.";
+   list.appendChild(empty);
+   return;
   }
 
-  function populateSagaFilter() {
-    const previous = sagaFilter.value;
+  const groups=new Map();
 
-    const sagas = [...new Set(
-      episodes.map(ep => Number(ep.saga_number) || 1)
-    )].sort((a, b) => a - b);
+  filtered.forEach(ep=>{
+   const saga=Number(ep.saga_number)||1;
+   const season=Number(ep.season_number)||1;
+   const key=saga+"-"+season;
 
-    sagaFilter.innerHTML =
-      '<option value="all">All Sagas</option>';
+   if(!groups.has(key)){
+    groups.set(key,{saga,season,episodes:[]});
+   }
+   groups.get(key).episodes.push(ep);
+  });
 
-    sagas.forEach(saga => {
-      const option = document.createElement("option");
-      option.value = String(saga);
-      option.textContent =
-        "Saga " + String(saga).padStart(2, "0");
-      sagaFilter.appendChild(option);
+  groups.forEach(group=>{
+   const section=document.createElement("section");
+   section.className="saga-section";
+
+   const heading=document.createElement("h2");
+   heading.className="saga-heading";
+   heading.textContent="SAGA "+String(group.saga).padStart(2,"0");
+
+   const subtitle=document.createElement("p");
+   subtitle.className="saga-subtitle";
+   subtitle.textContent="SEASON "+String(group.season).padStart(2,"0");
+
+   const rows=document.createElement("div");
+   rows.className="episode-list";
+
+   group.episodes.forEach(ep=>rows.appendChild(createRow(ep)));
+
+   section.append(heading,subtitle,rows);
+   list.appendChild(section);
+  });
+ }
+
+ async function refreshRatings(){
+  if(refreshing)return;
+  refreshing=true;
+
+  try{
+   const {data,error}=await db
+    .from("episode_rating_summary")
+    .select("episode_id,average_rating,total_ratings");
+
+   if(error)throw error;
+
+   summaries.clear();
+
+   (data||[]).forEach(item=>{
+    summaries.set(String(item.episode_id),{
+     average_rating:item.average_rating,
+     total_ratings:item.total_ratings
     });
+   });
 
-    if (sagas.includes(Number(previous))) {
-      sagaFilter.value = previous;
-    }
+   const rated=episodes.filter(ep=>score(ep)!==null);
+
+   const totalVotes=episodes.reduce((total,ep)=>
+    total+(Number(summary(ep).total_ratings)||0),0
+   );
+
+   document.getElementById("episode-total").textContent=episodes.length;
+   document.getElementById("rated-total").textContent=rated.length;
+   document.getElementById("vote-total").textContent=totalVotes;
+
+   render();
+
+   status.textContent="Ratings loaded · Automatic refresh enabled.";
+   document.getElementById("last-updated").textContent=
+    "Last updated: "+new Date().toLocaleTimeString();
+
+  }catch(error){
+   console.error(error);
+   status.textContent="Could not refresh ratings. Check connection.";
+  }finally{
+   refreshing=false;
+  }
+ }
+
+ search.addEventListener("input",render);
+ sagaFilter.addEventListener("change",render);
+
+ try{
+  const {data,error}=await db
+   .from("episodes")
+   .select("*")
+   .eq("is_published",true)
+   .order("episode_number",{ascending:true});
+
+  if(error)throw error;
+
+  episodes=data||[];
+  populateSagas();
+
+  if(!episodes.length){
+   status.textContent="No published episodes yet.";
+   return;
   }
 
-  function render() {
-    const query = search.value.trim().toLowerCase();
-    const selectedSaga = sagaFilter.value;
+  await refreshRatings();
+  window.setInterval(refreshRatings,5000);
 
-    const filtered = episodes.filter(ep => {
-      const saga = Number(ep.saga_number) || 1;
-
-      const searchable = [
-        ep.episode_number,
-        ep.title || "",
-        saga,
-        ep.arc_number ?? ""
-      ].join(" ").toLowerCase();
-
-      return (!query || searchable.includes(query)) &&
-        (selectedSaga === "all" ||
-         saga === Number(selectedSaga));
-    });
-
-    list.innerHTML = "";
-
-    if (!filtered.length) {
-      const empty = document.createElement("div");
-      empty.className = "empty";
-      empty.textContent = "No matching episodes found.";
-      list.appendChild(empty);
-      return;
-    }
-
-    const groups = new Map();
-
-    filtered.forEach(ep => {
-      const saga = Number(ep.saga_number) || 1;
-      const season = Number(ep.season_number) || 1;
-      const key = saga + "-" + season;
-
-      if (!groups.has(key)) {
-        groups.set(key, {
-          saga,
-          season,
-          episodes: []
-        });
-      }
-
-      groups.get(key).episodes.push(ep);
-    });
-
-    groups.forEach(group => {
-      const section = document.createElement("section");
-      section.className = "saga-section";
-
-      const heading = document.createElement("h2");
-      heading.className = "saga-heading";
-      heading.textContent =
-        "SAGA " + String(group.saga).padStart(2, "0");
-
-      const subtitle = document.createElement("p");
-      subtitle.className = "saga-subtitle";
-      subtitle.textContent =
-        "SEASON " + String(group.season).padStart(2, "0");
-
-      const episodeList = document.createElement("div");
-      episodeList.className = "episode-list";
-
-      group.episodes.forEach(ep => {
-        episodeList.appendChild(createEpisodeRow(ep));
-      });
-
-      section.append(heading, subtitle, episodeList);
-      list.appendChild(section);
-    });
-  }
-
-  async function refreshRatings() {
-    if (refreshing) return;
-    refreshing = true;
-
-    try {
-      const { data, error } = await db
-        .from("episode_rating_summary")
-        .select("episode_id,average_rating,total_ratings");
-
-      if (error) throw error;
-
-      summaries.clear();
-
-      (data || []).forEach(item => {
-        summaries.set(String(item.episode_id), {
-          average_rating: item.average_rating,
-          total_ratings: item.total_ratings
-        });
-      });
-
-      const rated = episodes.filter(ep => getScore(ep) !== null);
-
-      const totalVotes = episodes.reduce((total, ep) => {
-        return total +
-          (Number(getSummary(ep).total_ratings) || 0);
-      }, 0);
-
-      document.getElementById("episode-total").textContent =
-        episodes.length;
-
-      document.getElementById("rated-total").textContent =
-        rated.length;
-
-      document.getElementById("vote-total").textContent =
-        totalVotes;
-
-      render();
-
-      status.textContent =
-        "Ratings loaded successfully · Automatic updates enabled.";
-
-      document.getElementById("last-updated").textContent =
-        "Last updated: " + new Date().toLocaleTimeString();
-
-    } catch (error) {
-      console.error(error);
-      status.textContent =
-        "Unable to update ratings. Check your connection.";
-    } finally {
-      refreshing = false;
-    }
-  }
-
-  search.addEventListener("input", render);
-  sagaFilter.addEventListener("change", render);
-
-  try {
-    const { data, error } = await db
-      .from("episodes")
-      .select("*")
-      .eq("is_published", true)
-      .order("episode_number", { ascending: true });
-
-    if (error) throw error;
-
-    episodes = data || [];
-    populateSagaFilter();
-
-    if (!episodes.length) {
-      status.textContent = "No published episodes yet.";
-      return;
-    }
-
-    await refreshRatings();
-
-    window.setInterval(refreshRatings, 5000);
-
-  } catch (error) {
-    console.error(error);
-    status.textContent =
-      "Could not load episodes: " + error.message;
-  }
-
+ }catch(error){
+  console.error(error);
+  status.textContent="Could not load episodes: "+error.message;
+ }
 });
 </script>
-
 </body>
 </html>
