@@ -8,6 +8,60 @@
   <link rel="stylesheet" href="style.css?v=7">
 
   <style>
+    /* TOP MOVING ANNOUNCEMENT TICKER */
+
+    .astrion-ticker {
+      width: 100%;
+      overflow: hidden;
+      background: linear-gradient(90deg,#10091d,#211333,#10091d);
+      border-bottom: 1px solid rgba(232,196,122,.35);
+      border-top: 1px solid rgba(181,140,255,.2);
+      padding: 11px 0;
+      position: relative;
+      box-sizing: border-box;
+    }
+
+    .astrion-ticker-track {
+      display: flex;
+      width: max-content;
+      animation: astrion-scroll 35s linear infinite;
+    }
+
+    .astrion-ticker:hover .astrion-ticker-track {
+      animation-play-state: paused;
+    }
+
+    .astrion-ticker-text {
+      flex-shrink: 0;
+      padding-right: 65px;
+      color: #e8c47a;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+
+    .astrion-ticker-label {
+      color: #c59aff;
+      margin-right: 10px;
+    }
+
+    @keyframes astrion-scroll {
+      from {
+        transform: translateX(0);
+      }
+      to {
+        transform: translateX(-50%);
+      }
+    }
+
+    @media(prefers-reduced-motion: reduce) {
+      .astrion-ticker-track {
+        animation: none;
+      }
+    }
+
     #character-profile .profile-card {
       display: grid !important;
       grid-template-columns: 120px minmax(0, 1fr) !important;
@@ -225,7 +279,7 @@
       margin-top: 14px;
     }
 
-    /* CREATOR PROFILE - NEW SECTION */
+    /* CREATOR PROFILE */
 
     .creator-section {
       margin-top: 35px;
@@ -352,8 +406,6 @@
       letter-spacing: 1px;
     }
 
-    /* Compatibility elements for the current dashboard script. */
-
     .rating-legacy-compatibility {
       display: none !important;
     }
@@ -443,6 +495,25 @@
 
 <body>
 
+<!-- MOVING TOP ANNOUNCEMENT -->
+<div class="astrion-ticker" aria-label="ASTRION character inspiration announcement">
+  <div class="astrion-ticker-track">
+
+    <div class="astrion-ticker-text">
+      <span class="astrion-ticker-label">✦ ASTRION NOTICE ✦</span>
+      THE MAJORITY OF CHARACTERS IN ASTRION ARE INSPIRED BY MOBILE LEGENDS: BANG BANG (MLBB) HEROES, REIMAGINED IN AN ORIGINAL ANIME STORYLINE.
+      &nbsp;&nbsp;&nbsp; ✦ &nbsp;&nbsp;&nbsp;
+    </div>
+
+    <div class="astrion-ticker-text" aria-hidden="true">
+      <span class="astrion-ticker-label">✦ ASTRION NOTICE ✦</span>
+      THE MAJORITY OF CHARACTERS IN ASTRION ARE INSPIRED BY MOBILE LEGENDS: BANG BANG (MLBB) HEROES, REIMAGINED IN AN ORIGINAL ANIME STORYLINE.
+      &nbsp;&nbsp;&nbsp; ✦ &nbsp;&nbsp;&nbsp;
+    </div>
+
+  </div>
+</div>
+
 <header class="topbar">
   <a class="logo" href="#" onclick="showHome(); return false;">
     ASTRION <span>STUDIOS</span>
@@ -494,22 +565,13 @@
       <h2>ASTRION RATING DASHBOARD</h2>
       <p>Every episode. Every rating. One universe.</p>
 
-      <!-- OVERALL RATING -->
       <div class="community-rating">
-
         <p class="eyebrow">OVERALL ASTRION RATING</p>
-
         <div id="overall-rating-value">— / 5</div>
-
         <div id="overall-rating-stars">☆☆☆☆☆</div>
-
-        <p id="overall-rating-count">
-          Loading ratings...
-        </p>
-
+        <p id="overall-rating-count">Loading ratings...</p>
       </div>
 
-      <!-- HIGHEST AND LOWEST RATED EPISODES -->
       <div class="rating-chart-summary">
 
         <div class="rating-highlight">
@@ -526,7 +588,6 @@
 
       </div>
 
-      <!-- EPISODE RATING GRAPH -->
       <div id="episode-rating-dashboard">
 
         <h2>EPISODE RATING GRAPH</h2>
@@ -573,25 +634,18 @@
           ></canvas>
         </div>
 
-        <!-- SELECTED EPISODE DETAILS -->
         <div
           class="rating-chart-detail"
           id="rating-chart-detail"
           aria-live="polite"
         >
-
-          <h3 id="rating-chart-episode-title">
-            Select an episode
-          </h3>
-
+          <h3 id="rating-chart-episode-title">Select an episode</h3>
           <p id="rating-chart-episode-score">
             Episode rating will appear here.
           </p>
-
           <p id="rating-chart-episode-votes">
             Select a graph point to see its vote count.
           </p>
-
         </div>
 
         <p
@@ -600,9 +654,7 @@
           aria-live="polite"
         ></p>
 
-        <!-- Hidden compatibility elements for the old app.js -->
         <div class="rating-legacy-compatibility">
-
           <table>
             <tbody id="rating-dashboard-body">
               <tr>
@@ -611,24 +663,15 @@
             </tbody>
           </table>
 
-          <button
-            id="rating-dashboard-prev"
-            type="button"
-            disabled
-          >
+          <button id="rating-dashboard-prev" type="button" disabled>
             Previous
           </button>
 
           <span id="rating-dashboard-page">Page 1</span>
 
-          <button
-            id="rating-dashboard-next"
-            type="button"
-            disabled
-          >
+          <button id="rating-dashboard-next" type="button" disabled>
             Next
           </button>
-
         </div>
 
       </div>
@@ -833,7 +876,7 @@
     </section>
 
 
-    <!-- CREATOR PROFILE - ADDED BELOW EPISODE LIBRARY -->
+    <!-- CREATOR PROFILE -->
     <section class="creator-section" id="creator">
 
       <div class="creator-section-heading">
