@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080711">
+  <meta name="description" content="Meet Jeevan Prasath, the creator and founder of ASTRION Studios.">
+  <title>Creator | ASTRION Studios</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #080711;
+      --panel: #121020;
+      --purple: #a477ff;
+      --gold: #e8c47a;
+      --text: #f5f1ff;
+      --muted: #aaa4bd;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 50% 0%, #30204c 0%, transparent 48%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, sans-serif;
+    }
+
+    header {
+      height: 76px;
+      padding: 0 7%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #ffffff12;
+      background: #080711bb;
+      backdrop-filter: blur(15px);
+    }
+
+    .logo {
+      font-family: Orbitron, sans-serif;
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: var(--gold);
+    }
+
+    header a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+    }
+
+    header a:hover {
+      color: var(--gold);
+    }
+
+    .hero {
+      max-width: 1100px;
+      margin: auto;
+      padding: 75px 24px 55px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+
+    h1 {
+      margin-top: 16px;
+      font-family: Orbitron, sans-serif;
+      font-size: clamp(30px, 6vw, 53px);
+      letter-spacing: 2px;
+    }
+
+    .hero > p {
+      margin-top: 15px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .profile {
+      max-width: 920px;
+      margin: 0 auto 80px;
+      padding: 38px;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 42px;
+      align-items: center;
+      background: linear-gradient(145deg, #19142b, #100e1b);
+      border: 1px solid #a477ff35;
+      border-radius: 22px;
+      box-shadow: 0 25px 90px #0008;
+    }
+
+    .photo-frame {
+      padding: 7px;
+      border: 1px solid var(--gold);
+      border-radius: 18px;
+      background: #e8c47a12;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 350px;
+      display: block;
+      object-fit: cover;
+      object-position: center;
+      border-radius: 12px;
+    }
+
+    .role {
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    h2 {
+      margin-top: 15px;
+      font-family: Orbitron, sans-serif;
+      font-size: clamp(25px, 4vw, 36px);
+    }
+
+    .country {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .bio {
+      margin-top: 25px;
+      color: #d0cadd;
+      line-height: 1.9;
+      font-size: 14px;
+    }
+
+    .divider {
+      height: 1px;
+      margin: 25px 0;
+      background: linear-gradient(90deg, var(--purple), transparent);
+    }
+
+    .section-label {
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    .roles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 15px;
+    }
+
+    .tag {
+      padding: 10px 13px;
+      border: 1px solid #a477ff40;
+      border-radius: 8px;
+      background: #a477ff0d;
+      color: #d8c5ff;
+      font-size: 11px;
+    }
+
+    .vision {
+      max-width: 920px;
+      margin: 0 auto 80px;
+      padding: 0 24px;
+      text-align: center;
+    }
+
+    .vision h3 {
+      font-family: Orbitron, sans-serif;
+      color: var(--gold);
+      font-size: 20px;
+      letter-spacing: 2px;
+    }
+
+    .vision p {
+      max-width: 650px;
+      margin: 20px auto 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 2;
+    }
+
+    .studio {
+      max-width: 920px;
+      margin: 0 auto 80px;
+      padding: 32px 24px;
+      text-align: center;
+      border: 1px solid #ffffff15;
+      border-radius: 18px;
+      background: #ffffff05;
+    }
+
+    .studio h3 {
+      font-family: Orbitron, sans-serif;
+      color: var(--purple);
+      font-size: 20px;
+      letter-spacing: 3px;
+    }
+
+    .studio p {
+      margin-top: 13px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    footer {
+      padding: 28px 15px;
+      border-top: 1px solid #ffffff12;
+      color: #817b91;
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+
+    @media (max-width: 700px) {
+      header {
+        padding: 0 20px;
+      }
+
+      .profile {
+        margin: 0 16px 60px;
+        padding: 22px;
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+
+      .photo-frame {
+        max-width: 270px;
+        margin: auto;
+      }
+
+      .photo-frame img {
+        height: 300px;
+      }
+
+      .hero {
+        padding-top: 55px;
+      }
+
+      .vision {
+        margin-bottom: 60px;
+      }
+
+      .studio {
+        margin: 0 16px 60px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="logo">ASTRION</div>
+    <a href="index.html">← BACK TO HOME</a>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">THE PERSON BEHIND THE UNIVERSE</div>
+    <h1>MEET THE CREATOR</h1>
+    <p>Every universe begins with an imagination.</p>
+  </section>
+
+  <main>
+    <section class="profile">
+
+      <div class="photo-frame">
+        <img
+          src="assets/creator.jpg"
+          alt="Jeevan Prasath, creator of ASTRION"
+        >
+      </div>
+
+      <div>
+        <div class="role">FOUNDER & CREATOR OF ASTRION</div>
+
+        <h2>Jeevan Prasath</h2>
+
+        <div class="country">India · Independent Creator</div>
+
+        <p class="bio">
+          A young creator building the universe of ASTRION.
+          Driven by imagination, storytelling and a passion
+          for creating memorable characters, adventures and
+          extraordinary fictional worlds.
+        </p>
+
+        <div class="divider"></div>
+
+        <div class="section-label">CREATIVE ROLES</div>
+
+        <div class="roles">
+          <span class="tag">Universe Creator</span>
+          <span class="tag">Story Creator</span>
+          <span class="tag">World Builder</span>
+          <span class="tag">Creative Direction</span>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="vision">
+      <h3>THE CREATIVE VISION</h3>
+      <p>
+        ASTRION is a universe built around unforgettable
+        characters, powerful journeys, meaningful friendships
+        and stories that continue to grow. The goal is to create
+        an experience that readers can explore and remember.
+      </p>
+    </section>
+
+    <section class="studio">
+      <h3>ASTRION STUDIOS</h3>
+      <p>
+        An independent creative project dedicated to building
+        the world of ASTRION.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    © <span id="year"></span> ASTRION STUDIOS · CREATED BY JEEVAN PRASATH
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent =
+      new Date().getFullYear();
+  </script>
+
+</body>
+</html>
