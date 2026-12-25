@@ -225,8 +225,134 @@
       margin-top: 14px;
     }
 
-    /* Compatibility elements for the current dashboard script.
-       The next app.js update will use the graph instead. */
+    /* CREATOR PROFILE - NEW SECTION */
+
+    .creator-section {
+      margin-top: 35px;
+      padding: 24px 18px;
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at top right, rgba(155,101,255,.16), transparent 45%),
+        linear-gradient(145deg,#191326,#0d0a15);
+      border: 1px solid rgba(181,140,255,.3);
+      overflow: hidden;
+    }
+
+    .creator-section-heading {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .creator-section-heading h2 {
+      color: #f5f1ff;
+      margin: 8px 0;
+    }
+
+    .creator-section-heading p {
+      color: #bdb2d0;
+      font-size: 13px;
+    }
+
+    .creator-profile-card {
+      display: grid;
+      grid-template-columns: 125px minmax(0,1fr);
+      align-items: center;
+      gap: 20px;
+      max-width: 650px;
+      margin: 0 auto;
+      padding: 17px;
+      border-radius: 15px;
+      background: rgba(8,7,17,.72);
+      border: 1px solid rgba(232,196,122,.25);
+    }
+
+    .creator-photo-wrap {
+      width: 125px;
+      height: 155px;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid rgba(232,196,122,.45);
+      background: #211831;
+    }
+
+    .creator-photo-wrap img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .creator-details {
+      min-width: 0;
+    }
+
+    .creator-label {
+      color: #e8c47a;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      margin: 0 0 8px;
+    }
+
+    .creator-details h3 {
+      color: #fff;
+      font-size: 23px;
+      margin: 0 0 9px;
+      overflow-wrap: anywhere;
+    }
+
+    .creator-bio {
+      color: #c9bddc;
+      font-size: 13px;
+      line-height: 1.7;
+      margin: 0 0 13px;
+    }
+
+    .creator-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .creator-meta span {
+      color: #e8c47a;
+      background: rgba(232,196,122,.09);
+      border: 1px solid rgba(232,196,122,.2);
+      border-radius: 20px;
+      padding: 6px 10px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .creator-profile-button {
+      display: inline-block;
+      text-decoration: none;
+      color: #100d19;
+      background: linear-gradient(135deg,#f0d18d,#c99b4c);
+      padding: 11px 15px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      transition: .25s ease;
+    }
+
+    .creator-profile-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 22px rgba(232,196,122,.2);
+    }
+
+    .creator-section-footer {
+      text-align: center;
+      color: #8f829f;
+      font-size: 11px;
+      margin: 20px 0 0;
+      letter-spacing: 1px;
+    }
+
+    /* Compatibility elements for the current dashboard script. */
 
     .rating-legacy-compatibility {
       display: none !important;
@@ -277,6 +403,39 @@
 
       #rating-chart-canvas {
         height: 290px;
+      }
+
+      .creator-profile-card {
+        grid-template-columns: 95px minmax(0,1fr);
+        gap: 12px;
+        padding: 12px;
+      }
+
+      .creator-photo-wrap {
+        width: 95px;
+        height: 125px;
+      }
+
+      .creator-details h3 {
+        font-size: 19px;
+      }
+
+      .creator-bio {
+        font-size: 12px;
+      }
+
+      .creator-meta {
+        gap: 5px;
+      }
+
+      .creator-meta span {
+        font-size: 9px;
+        padding: 5px 8px;
+      }
+
+      .creator-profile-button {
+        font-size: 9px;
+        padding: 10px;
       }
     }
   </style>
@@ -670,6 +829,56 @@
       <div id="episode-list">
         <p>Loading ASTRION library...</p>
       </div>
+
+    </section>
+
+
+    <!-- CREATOR PROFILE - ADDED BELOW EPISODE LIBRARY -->
+    <section class="creator-section" id="creator">
+
+      <div class="creator-section-heading">
+        <p class="eyebrow">BEHIND THE UNIVERSE</p>
+        <h2>MEET THE CREATOR</h2>
+        <p>Every universe begins with an imagination.</p>
+      </div>
+
+      <div class="creator-profile-card">
+
+        <div class="creator-photo-wrap">
+          <img
+            src="assets/creator.jpg"
+            alt="ASTRION creator Jeevan Prasath"
+            loading="lazy"
+          >
+        </div>
+
+        <div class="creator-details">
+
+          <p class="creator-label">FOUNDER & CREATOR</p>
+
+          <h3>Jeevan Prasath</h3>
+
+          <p class="creator-bio">
+            A young creator building the universe of ASTRION.
+          </p>
+
+          <div class="creator-meta">
+            <span>INDIA</span>
+            <span>YOUNG CREATOR</span>
+            <span>ASTRION STUDIOS</span>
+          </div>
+
+          <a class="creator-profile-button" href="creator.html">
+            EXPLORE CREATOR PROFILE →
+          </a>
+
+        </div>
+
+      </div>
+
+      <p class="creator-section-footer">
+        ONE CREATOR. INFINITE IMAGINATION.
+      </p>
 
     </section>
 
