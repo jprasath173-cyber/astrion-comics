@@ -1,3 +1,4 @@
+
 "use strict";
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -516,6 +517,36 @@ document.addEventListener("DOMContentLoaded", async () => {
       font-weight: 800;
     }
 
+    /* NEW FULL RATINGS BUTTON */
+
+    #view-full-ratings {
+      display: block;
+      width: 100%;
+      max-width: 420px;
+      margin: 18px auto 25px;
+      padding: 16px 18px;
+      text-align: center;
+      text-decoration: none;
+      color: #fff;
+      background: linear-gradient(135deg,#8b55d8,#5933a5);
+      border: 1px solid #bd91ff;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      box-shadow: 0 5px 20px rgba(139,85,216,.25);
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    #view-full-ratings:active {
+      transform: scale(.97);
+    }
+
+    #view-full-ratings:hover {
+      box-shadow: 0 7px 25px rgba(139,85,216,.4);
+    }
+
     .rating-dashboard-row {
       display: grid;
       grid-template-columns: 1.7fr .8fr .7fr .8fr .5fr;
@@ -789,6 +820,39 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   // =====================================
+  // FULL RATINGS PAGE BUTTON
+  // =====================================
+
+  function createFullRatingsButton() {
+    const detail = document.getElementById(
+      "rating-chart-detail"
+    );
+
+    if (!detail) {
+      console.warn("ASTRION rating detail area not found.");
+      return;
+    }
+
+    // Remove the old selected-episode information.
+    detail.innerHTML = "";
+    detail.style.display = "block";
+
+    detail.style.margin = "18px 0 25px";
+    detail.style.padding = "0";
+    detail.style.background = "transparent";
+    detail.style.border = "0";
+    detail.style.boxShadow = "none";
+
+    const button = document.createElement("a");
+
+    button.id = "view-full-ratings";
+    button.href = "ratings.html";
+    button.textContent = "VIEW ALL EPISODE RATINGS  →";
+
+    detail.appendChild(button);
+  }
+
+  // =====================================
   // RATING GRAPH FILTERS
   // =====================================
 
@@ -925,12 +989,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     const yPosition = rating =>
       top + graphHeight - (rating / 5) * graphHeight;
 
-    // Background
-
     context.fillStyle = "#0c0917";
     context.fillRect(0, 0, width, height);
-
-    // Horizontal rating lines
 
     context.font = "11px Arial";
     context.textAlign = "right";
@@ -950,8 +1010,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       context.fillText(rating.toFixed(0), left - 12, y);
     }
 
-    // Saga divisions
-
     let previousSaga = null;
     const sagaCenters = new Map();
 
@@ -968,7 +1026,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
 
       if (previousSaga !== null && saga !== previousSaga) {
-        const x = xPosition(index) - graphWidth / Math.max(rows.length, 1) / 2;
+        const x = xPosition(index) -
+          graphWidth / Math.max(rows.length, 1) / 2;
 
         context.strokeStyle = "rgba(201,165,255,.55)";
         context.setLineDash([4, 5]);
@@ -982,15 +1041,16 @@ document.addEventListener("DOMContentLoaded", async () => {
       previousSaga = saga;
     });
 
-    // Saga labels
-
     context.textAlign = "center";
     context.textBaseline = "top";
     context.font = "bold 10px Arial";
     context.fillStyle = "#c9a5ff";
 
     sagaCenters.forEach((range, saga) => {
-      const center = (xPosition(range.first) + xPosition(range.last)) / 2;
+      const center = (
+        xPosition(range.first) +
+        xPosition(range.last)
+      ) / 2;
 
       context.fillText(
         `SAGA ${String(saga).padStart(2, "0")}`,
@@ -998,8 +1058,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         height - 33
       );
     });
-
-    // Episode axis labels
 
     context.fillStyle = "#9f91b2";
     context.font = "9px Arial";
@@ -1021,9 +1079,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         height - 17
       );
     });
-
-    // Rating line and points.
-    // Unrated episodes are deliberately not plotted.
 
     const ratedPoints = [];
 
@@ -1049,8 +1104,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       });
     });
 
-    // Connect only actual rated episodes
-
     if (ratedPoints.length > 1) {
       context.beginPath();
 
@@ -1069,8 +1122,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       context.stroke();
       context.shadowBlur = 0;
     }
-
-    // Points
 
     ratedPoints.forEach(point => {
       const isSelected =
@@ -1109,11 +1160,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       );
     }
 
-    // Save graph positions for click/touch selection
-
     canvas._astrionPoints = ratedPoints;
     canvas._astrionRows = rows;
 
+    // Do not automatically select Episode 1.
+    // The detail area is now the full ratings page button.
     if (
       selectedChartEpisode &&
       !rows.some(ep =>
@@ -1123,12 +1174,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       selectedChartEpisode = null;
     }
 
-    if (!selectedChartEpisode && ratedPoints.length) {
-      showChartEpisode(ratedPoints[0].episode);
-    }
-
     if (scroll && scroll.scrollLeft === 0 && rows.length > 30) {
-      // Keep the graph at its starting position after filtering.
+      // Keep graph at its starting position after filtering.
     }
   }
 
@@ -1178,7 +1225,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     canvas.addEventListener("click", selectNearestPoint);
-
     canvas.dataset.connected = "true";
   }
 
@@ -1391,6 +1437,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     connectChartInteraction();
+
+    // Build the ratings page button instead of showing Episode 1.
+    createFullRatingsButton();
+
     renderRatingDashboard();
 
     if (!dashboardRefreshStarted) {
