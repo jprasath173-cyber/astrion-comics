@@ -6,13 +6,55 @@
 
 const ADMIN_UID = "a9f8c288-7c30-4152-b671-8d0feb1a4338";
 const BUCKET = "astrion-episodes";
+const REQUEST_TIMEOUT = 120000;
 
 const $ = (id) => document.getElementById(id);
 
 let db = null;
 let selectedPDF = null;
 let previewCoverBlob = null;
+let publishing = false;
 
+// ======================================
+// FETCH WITH TIMEOUT
+// ======================================
+
+async function timedFetch(input, init = {}) {
+  const controller = new AbortController();
+
+  const timer = setTimeout(() => {
+    controller.abort();
+  }, REQUEST_TIMEOUT);
+
+  if (init.signal) {
+    if (init.signal.aborted) {
+      controller.abort();
+    } else {
+      init.signal.addEventListener(
+        "abort",
+        () => controller.abort(),
+        { once: true }
+      );
+    }
+  }
+
+  try {
+    return await fetch(input, {
+      ...init,
+      signal: controller.signal
+    });
+  } catch (error) {
+    if (controller.signal.aborted) {
+      throw new Error(
+        "Request timed out after 120 seconds. Check Supabase before retrying."
+      );
+    }
+
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 // ======================================
 // MESSAGE SYSTEM
@@ -21,13 +63,10 @@ let previewCoverBlob = null;
 function message(text) {
   const box = $("message");
 
-  if (box) {
-    box.textContent = text;
-  }
+  if (box) box.textContent = text;
 
   console.log("ASTRION:", text);
 }
-
 
 // ======================================
 // INITIALIZE
@@ -50,13 +89,16 @@ function initialize() {
       throw new Error("Supabase library failed to load.");
     }
 
-    db = window.supabase.createClient(url, key);
+    db = window.supabase.createClient(url, key, {
+      global: {
+        fetch: timedFetch
+      }
+    });
 
     $("loginButton").addEventListener("click", login);
     $("logoutButton").addEventListener("click", logout);
     $("publishButton").addEventListener("click", publishEpisode);
     $("refreshButton").addEventListener("click", loadEpisodes);
-
     $("pdfFile").addEventListener("change", handlePDF);
 
     $("refreshCommentsButton").addEventListener(
@@ -74,7 +116,6 @@ function initialize() {
     $("dashboard").hidden = true;
   }
 }
-
 
 // ======================================
 // LOGIN
@@ -104,7 +145,6 @@ async function login() {
 
     if (data.user?.id !== ADMIN_UID) {
       await db.auth.signOut();
-
       throw new Error("This account is not authorized as admin.");
     }
 
@@ -118,7 +158,6 @@ async function login() {
     button.textContent = "LOGIN";
   }
 }
-
 
 // ======================================
 // SESSION CHECK
@@ -140,13 +179,10 @@ async function checkSession() {
 
   } catch (error) {
     console.error(error);
-
     showLogin();
-
     message("Session check failed: " + error.message);
   }
 }
-
 
 // ======================================
 // DASHBOARD
@@ -165,7 +201,6 @@ function showLogin() {
   $("dashboard").hidden = true;
 }
 
-
 // ======================================
 // LOGOUT
 // ======================================
@@ -180,14 +215,12 @@ async function logout() {
     previewCoverBlob = null;
 
     showLogin();
-
     message("You have logged out.");
 
   } catch (error) {
     message("Logout failed: " + error.message);
   }
 }
-
 
 // ======================================
 // PDF SELECTION AND COVER PREVIEW
@@ -204,17 +237,13 @@ async function handlePDF(event) {
 
   if (!selectedPDF.name.toLowerCase().endsWith(".pdf")) {
     selectedPDF = null;
-
     message("Please select a PDF file.");
-
     return;
   }
 
   if (selectedPDF.size > 50 * 1024 * 1024) {
     selectedPDF = null;
-
     message("PDF must be smaller than 50 MB.");
-
     return;
   }
 
@@ -272,7 +301,6 @@ async function handlePDF(event) {
   }
 }
 
-
 // ======================================
 // PUBLISH EPISODE
 // ======================================
@@ -280,7 +308,7 @@ async function handlePDF(event) {
 async function publishEpisode() {
   const button = $("publishButton");
 
-  if (button.disabled) return;
+  if (publishing || button.disabled) return;
 
   const episodeNumber = Number($("episodeNumber").value);
   const title = $("episodeTitle").value.trim();
@@ -302,6 +330,7 @@ async function publishEpisode() {
     return;
   }
 
+  publishing = true;
   button.disabled = true;
   button.textContent = "PUBLISHING...";
 
@@ -309,6 +338,10 @@ async function publishEpisode() {
   let databaseInsertStarted = false;
 
   try {
+    // Verify admin.
+
+    message("Step 1/4: Verifying admin access...");
+
     const { data: authData, error: authError } =
       await db.auth.getUser();
 
@@ -318,7 +351,9 @@ async function publishEpisode() {
       throw new Error("Admin session expired. Please log in again.");
     }
 
-    // Check existing episode.
+    // Check duplicate episode.
+
+    message("Step 2/4: Checking episode number...");
 
     const { data: existing, error: checkError } = await db
       .from("episodes")
@@ -328,11 +363,11 @@ async function publishEpisode() {
 
     if (checkError) throw checkError;
 
-    if (existing.length > 0) {
+    if (existing && existing.length > 0) {
       throw new Error("This episode number already exists.");
     }
 
-    // Generate unique file names.
+    // Create unique paths.
 
     const unique = crypto.randomUUID();
 
@@ -344,6 +379,8 @@ async function publishEpisode() {
 
     // Upload PDF.
 
+    message("Step 3/4: Uploading episode PDF...");
+
     const { error: pdfError } = await db.storage
       .from(BUCKET)
       .upload(pdfPath, selectedPDF, {
@@ -351,15 +388,19 @@ async function publishEpisode() {
         upsert: false
       });
 
-    if (pdfError) throw pdfError;
+    if (pdfError) {
+      throw new Error("PDF upload failed: " + pdfError.message);
+    }
 
     uploadedPaths.push(pdfPath);
 
-    // Upload cover when available.
+    // Upload cover.
 
     let finalCoverPath = null;
 
     if (previewCoverBlob) {
+      message("Step 3/4: Uploading episode cover...");
+
       const { error: coverError } = await db.storage
         .from(BUCKET)
         .upload(coverPath, previewCoverBlob, {
@@ -367,13 +408,17 @@ async function publishEpisode() {
           upsert: false
         });
 
-      if (coverError) throw coverError;
+      if (coverError) {
+        throw new Error("Cover upload failed: " + coverError.message);
+      }
 
       uploadedPaths.push(coverPath);
       finalCoverPath = coverPath;
     }
 
-    // Insert episode record.
+    // Insert database record.
+
+    message("Step 4/4: Saving episode to database...");
 
     databaseInsertStarted = true;
 
@@ -389,7 +434,9 @@ async function publishEpisode() {
         is_published: true
       });
 
-    if (insertError) throw insertError;
+    if (insertError) {
+      throw new Error("Database save failed: " + insertError.message);
+    }
 
     uploadedPaths.length = 0;
 
@@ -412,26 +459,40 @@ async function publishEpisode() {
   } catch (error) {
     console.error("Publish error:", error);
 
+    // Only clean up when database insertion has not started.
+    // A failed/aborted database request can have an uncertain outcome.
+
     if (!databaseInsertStarted) {
       for (const path of uploadedPaths) {
-        const { error: cleanupError } = await db.storage
-          .from(BUCKET)
-          .remove([path]);
+        try {
+          const { error: cleanupError } = await db.storage
+            .from(BUCKET)
+            .remove([path]);
 
-        if (cleanupError) {
-          console.error("Cleanup failed:", cleanupError);
+          if (cleanupError) {
+            console.error("Cleanup failed:", cleanupError);
+          }
+
+        } catch (cleanupError) {
+          console.error("Cleanup error:", cleanupError);
         }
       }
     }
 
     message("Publishing failed: " + error.message);
 
+    if (databaseInsertStarted) {
+      message(
+        "Database result may be uncertain. Refresh the episode list and check Supabase before retrying."
+      );
+    }
+
   } finally {
+    publishing = false;
     button.disabled = false;
     button.textContent = "PUBLISH EPISODE";
   }
 }
-
 
 // ======================================
 // EPISODE LIBRARY
@@ -439,6 +500,8 @@ async function publishEpisode() {
 
 async function loadEpisodes() {
   const list = $("episodeList");
+
+  if (!list || !db) return;
 
   list.textContent = "Loading episodes...";
 
@@ -459,7 +522,6 @@ async function loadEpisodes() {
 
     data.forEach(episode => {
       const item = document.createElement("div");
-
       item.className = "episode";
 
       const heading = document.createElement("strong");
@@ -468,7 +530,6 @@ async function loadEpisodes() {
         `EP ${String(episode.episode_number).padStart(3, "0")} — ${episode.title}`;
 
       const details = document.createElement("p");
-
       details.className = "muted";
 
       details.textContent =
@@ -477,17 +538,14 @@ async function loadEpisodes() {
         }`;
 
       item.append(heading, details);
-
       list.appendChild(item);
     });
 
   } catch (error) {
     console.error(error);
-
     list.textContent = "Could not load episodes: " + error.message;
   }
 }
-
 
 // ======================================
 // COMMUNITY COMMENT MANAGEMENT
@@ -498,7 +556,7 @@ async function loadCommunityComments() {
   const status = $("communityAdminMessage");
   const refreshButton = $("refreshCommentsButton");
 
-  if (!list || !status) return;
+  if (!list || !status || !refreshButton || !db) return;
 
   list.textContent = "Loading comments...";
   status.textContent = "Checking admin access...";
@@ -506,8 +564,6 @@ async function loadCommunityComments() {
   refreshButton.disabled = true;
 
   try {
-    // Verify current admin.
-
     const { data: authData, error: authError } =
       await db.auth.getUser();
 
@@ -516,8 +572,6 @@ async function loadCommunityComments() {
     if (authData.user?.id !== ADMIN_UID) {
       throw new Error("Admin access required. Please log in again.");
     }
-
-    // Load every comment, including comments not yet approved.
 
     const { data, error } = await db
       .from("community_comments")
@@ -531,23 +585,17 @@ async function loadCommunityComments() {
     if (!data || data.length === 0) {
       list.textContent = "No community comments yet.";
       status.textContent = "0 comments found.";
-
       return;
     }
 
-    // Display comments safely.
-
     data.forEach(comment => {
       const card = document.createElement("article");
-
       card.className = "admin-comment";
 
       const nickname = document.createElement("strong");
-
       nickname.textContent = comment.nickname || "Anonymous";
 
       const date = document.createElement("small");
-
       const createdDate = new Date(comment.created_at);
 
       date.textContent = Number.isNaN(createdDate.getTime())
@@ -555,11 +603,9 @@ async function loadCommunityComments() {
         : createdDate.toLocaleString();
 
       const body = document.createElement("p");
-
       body.textContent = comment.body || "";
 
       const deleteButton = document.createElement("button");
-
       deleteButton.type = "button";
       deleteButton.className = "delete-comment";
       deleteButton.textContent = "DELETE COMMENT";
@@ -585,14 +631,12 @@ async function loadCommunityComments() {
     console.error("Comment loading error:", error);
 
     list.textContent = "Could not load community comments.";
-
     status.textContent = error.message;
 
   } finally {
     refreshButton.disabled = false;
   }
 }
-
 
 // ======================================
 // DELETE COMMUNITY COMMENT
@@ -611,8 +655,6 @@ async function deleteCommunityComment(id, button) {
   const status = $("communityAdminMessage");
 
   try {
-    // Verify admin identity again.
-
     const { data: authData, error: authError } =
       await db.auth.getUser();
 
@@ -621,8 +663,6 @@ async function deleteCommunityComment(id, button) {
     if (authData.user?.id !== ADMIN_UID) {
       throw new Error("Admin access required.");
     }
-
-    // Delete comment.
 
     const { data, error } = await db
       .from("community_comments")
@@ -652,7 +692,6 @@ async function deleteCommunityComment(id, button) {
     button.textContent = "DELETE COMMENT";
   }
 }
-
 
 // ======================================
 // START APPLICATION
